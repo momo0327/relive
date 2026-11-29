@@ -1,4 +1,5 @@
 import { Stack, useLocalSearchParams, usePreventZoomTransitionDismissal, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -18,9 +19,11 @@ export default function TripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { backend } = useSession();
-  // Swipe-to-close (the card zooming back) only from the left edge, like a
-  // normal back swipe, so sideways swipes in the gallery change filters instead.
-  usePreventZoomTransitionDismissal({ unstable_dismissalBoundsRect: { maxX: 30 } });
+  // Swipe-to-close (the card zooming back) only from the top of the page (the
+  // cover banner): swipe down or across there to close. Swipes in the gallery
+  // below change filters instead.
+  const insets = useSafeAreaInsets();
+  usePreventZoomTransitionDismissal({ unstable_dismissalBoundsRect: { maxY: insets.top + CLOSE_AREA_HEIGHT } });
   const c = useTheme();
   // Once the gallery filter is pinned, the header sits on the page colour instead of the photo.
   const [stuck, setStuck] = useState(false);
@@ -103,3 +106,6 @@ export default function TripScreen() {
     </>
   );
 }
+
+/** Height below the status bar where a swipe closes the trip (the cover banner). */
+const CLOSE_AREA_HEIGHT = 300;

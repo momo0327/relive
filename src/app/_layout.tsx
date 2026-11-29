@@ -101,7 +101,12 @@ function AppStack() {
             }}
           />
           <Stack.Screen name="trips/unsplash" options={{ headerShown: false, presentation: 'modal' }} />
-          <Stack.Screen name="trips/[id]/index" options={{ title: '', headerTransparent: true }} />
+          <Stack.Screen
+            name="trips/[id]/index"
+            // iOS 26 lets you swipe back from anywhere on a page; here sideways
+            // swipes change the gallery filter, so going back is from the left edge only.
+            options={{ title: '', headerTransparent: true, fullScreenGestureEnabled: false }}
+          />
           <Stack.Screen name="trips/[id]/invite" options={{ ...sheet, headerShown: false, sheetAllowedDetents: 'fitToContents' }} />
           <Stack.Screen name="trips/[id]/edit" options={{ ...sheet, title: 'Edit Trip', sheetAllowedDetents: [1] }} />
           <Stack.Screen name="trips/[id]/options" options={{ ...sheet, title: 'Trip Options', sheetAllowedDetents: [0.7, 1] }} />
