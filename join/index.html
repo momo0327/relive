@@ -1,8 +1,50 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Join a trip on Relive</title><link rel="stylesheet" href="../style.css"></head><body><main>
-<nav><a class="brand" href="../">Relive</a><a href="../privacy">Privacy</a><a href="../terms">Terms</a><a href="../support">Support</a></nav>
-<h1>You’re invited to a trip</h1>
-<p>Open this link on an iPhone with Relive installed to join. If you don’t have Relive yet, download it, then tap the invite link again.</p>
-<p><a href="https://apps.apple.com/app/id6828173485">Download Relive on the App Store</a></p>
-<p class="muted">Everything the group captures stays hidden until the trip ends.</p>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Safari shows Apple's Relive banner: "Open" if installed, "Get" if not. -->
+<meta name="apple-itunes-app" content="app-id=6828173485">
+<title>You're invited to a trip on Relive</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  main { text-align: center; padding-top: 72px; }
+  .lock { width: 72px; height: 72px; border-radius: 36px; background: var(--card); display: grid; place-items: center; margin: 0 auto 28px; font-size: 30px; }
+  h1 { font-size: 32px; }
+  .lead { color: var(--muted); max-width: 440px; margin: 0 auto 36px; }
+  .button { display: block; max-width: 380px; margin: 0 auto 14px; padding: 17px 24px; border-radius: 999px; font-weight: 700; font-size: 18px; text-decoration: none; }
+  .primary { background: var(--fg); color: var(--bg); }
+  .secondary { background: var(--card); color: var(--fg); }
+  .steps { color: var(--muted); font-size: 15px; max-width: 420px; margin: 28px auto 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="lock" aria-hidden="true">🔒</div>
+  <h1>You're invited to a trip</h1>
+  <p class="lead">Join on Relive: everyone adds photos and videos, and nobody sees them until the trip ends. Live now, relive later.</p>
+
+  <a class="button primary" href="https://apps.apple.com/app/id6828173485">Download Relive on the App Store</a>
+  <a class="button secondary hidden" id="open">I have Relive: open the invite</a>
+
+  <p class="steps" id="steps">New to Relive? Download it, sign in, then come back and tap the invite link again to join the trip.</p>
+  <p class="steps hidden" id="bad">This invite link looks incomplete. Ask your friend to send it again.</p>
+</main>
+<script>
+  // Links look like …/join/?t=TOKEN (older ones: …/join/TOKEN).
+  var params = new URLSearchParams(location.search);
+  var token = params.get('t') || (location.pathname.match(/join\/([A-Za-z0-9_-]{32})/) || [])[1];
+  if (token && /^[A-Za-z0-9_-]{32}$/.test(token)) {
+    var open = document.getElementById('open');
+    open.href = 'relive://join/' + token;
+    open.classList.remove('hidden');
+    // Hand the invite to the app via Apple's banner too.
+    document.querySelector('meta[name="apple-itunes-app"]').setAttribute('content', 'app-id=6828173485, app-argument=relive://join/' + token);
+  } else {
+    document.getElementById('bad').classList.remove('hidden');
+    document.getElementById('steps').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
