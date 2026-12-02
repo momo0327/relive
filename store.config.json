@@ -1,0 +1,44 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "version": "1.0.1",
+    "copyright": "2026 Zenia Digital",
+    "categories": [
+      "PHOTO_AND_VIDEO",
+      "TRAVEL"
+    ],
+    "release": {
+      "automaticRelease": true
+    },
+    "info": {
+      "en-US": {
+        "title": "Relive: Live now, relive later",
+        "subtitle": "Your trip's shared camera roll",
+        "promoText": "Live now, relive later. A shared camera roll for your trip that stays sealed until it ends.",
+        "description": "Relive is a private, shared camera roll for your trips.\n\nEveryone you invite adds photos and short videos during the trip, but nobody can see them, not even the person who took them, until the trip ends. Then every memory unlocks at once in a shared gallery, and you relive the whole trip together.\n\nLIVE NOW\n• Create a trip, pick a cover and set the dates\n• Invite friends with a link\n• Capture photos and videos with the built-in camera, or add from your library\n• Everything stays sealed, so you stay in the moment instead of on your phone\n\nRELIVE LATER\n• All memories unlock at the same time when the trip ends\n• Browse the shared gallery, filter photos and videos, and keep your favourites\n• Watch the trip recap\n• Save memories to your photo library\n\nPRIVATE BY DESIGN\nTrips are invitation-only. Photos and videos are stored privately and only trip members can see them after the reveal. You can report or block people and delete your account at any time.",
+        "keywords": [
+          "trip",
+          "travel",
+          "photos",
+          "friends",
+          "shared album",
+          "camera",
+          "memories",
+          "vacation",
+          "group",
+          "reveal"
+        ],
+        "marketingUrl": "https://momo0327.github.io/relive/",
+        "supportUrl": "https://momo0327.github.io/relive/support",
+        "privacyPolicyUrl": "https://momo0327.github.io/relive/privacy",
+        "screenshots": {
+          "APP_IPHONE_67": [
+            "store/apple/screenshot/en-US/APP_IPHONE_67/01-live-now.jpg",
+            "store/apple/screenshot/en-US/APP_IPHONE_67/02-sealed.jpg",
+            "store/apple/screenshot/en-US/APP_IPHONE_67/03-relive-together.jpg"
+          ]
+        }
+      }
+    }
+  }
+}

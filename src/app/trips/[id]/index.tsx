@@ -12,7 +12,7 @@ import { GalleryView } from '@/screens/gallery';
 import { LockedTripView } from '@/screens/locked-trip';
 import { ErrorState, LoadingState } from '@/ui/states';
 import { withTap } from '@/ui/haptics';
-import { Txt } from '@/ui/primitives';
+import { IconButton, Txt } from '@/ui/primitives';
 import { useTheme } from '@/ui/theme';
 
 export default function TripScreen() {
@@ -74,6 +74,10 @@ export default function TripScreen() {
             )
           : () => null,
         headerRight: undefined,
+        // Opened with nothing underneath (e.g. from an invite link): still offer a way home.
+        headerLeft: router.canGoBack()
+          ? undefined
+          : () => <IconButton icon="chevron.left" label="Back to trips" glass onPress={() => router.replace('/')} />,
       }}
     />
   );

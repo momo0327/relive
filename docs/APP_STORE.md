@@ -54,7 +54,7 @@ Fill in the current questionnaire honestly. Users can share unmoderated photos a
 
 ## Metadata and assets
 
-- 🔧 App name, subtitle ("Capture now. Relive later."), description, keywords, support URL, marketing URL, privacy policy URL.
+- 🔧 App name, subtitle ("Live now, relive later."), description, keywords, support URL, marketing URL, privacy policy URL.
 - 🔧 **App icon:** replace `assets/expo.icon` and `assets/images/icon.png` with Relive artwork. The template icon is still in place.
 - 🔧 **iPad:** `supportsTablet` is true, so App Review tests on iPad and iPad screenshots are required. Either test the layouts on an iPad (and iPhone Duo) simulator or set `supportsTablet: false` for v1.
 - 🔧 **App name:** check that "Relive" is available in App Store Connect and keep a fallback ready (e.g. "Relive: Trip Memories").

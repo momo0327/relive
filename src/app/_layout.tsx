@@ -79,7 +79,7 @@ function AppStack() {
         </Stack.Protected>
 
         <Stack.Protected guard={signedIn && !onboarded}>
-          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'none' }} />
         </Stack.Protected>
 
         <Stack.Protected guard={signedIn && onboarded}>

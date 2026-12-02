@@ -4,11 +4,15 @@ import * as SecureStore from 'expo-secure-store';
 import { config } from './config';
 
 /**
- * Invite links. With EXPO_PUBLIC_INVITE_BASE_URL set (and universal links
- * configured for that domain) links are https; otherwise the app scheme.
+ * Invite links are always web links, so they work for people without the app:
+ * with universal links configured (EXPO_PUBLIC_INVITE_BASE_URL) they open the
+ * app directly; otherwise they go to the invite page on the website, which
+ * opens the app if it's installed and links to the App Store if not.
  */
 export function inviteUrl(token: string): string {
-  return config.inviteBaseUrl ? `${config.inviteBaseUrl}/join/${token}` : Linking.createURL(`join/${token}`);
+  if (config.inviteBaseUrl) return `${config.inviteBaseUrl}/join/${token}`;
+  if (config.inviteWebUrl) return `${config.inviteWebUrl}?t=${token}`;
+  return Linking.createURL(`join/${token}`);
 }
 
 /** Pulls a token out of a pasted link or raw code. */

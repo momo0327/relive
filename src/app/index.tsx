@@ -1,6 +1,8 @@
+import { Image } from 'expo-image';
 import { Link, Stack, useNavigation, useRouter } from 'expo-router';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { formatTripDates, plural } from '@/lib/format';
 import { syncTripNotifications } from '@/lib/notifications';
@@ -10,8 +12,9 @@ import { setTripPreview } from '@/lib/trip-preview';
 import type { TripSummary } from '@/lib/types';
 import { useLoad } from '@/lib/use-load';
 import { useLayout } from '@/ui/layout';
+import { Button, Txt } from '@/ui/primitives';
 import { SkeletonCards } from '@/ui/skeleton';
-import { ErrorState, MessageState } from '@/ui/states';
+import { ErrorState } from '@/ui/states';
 import { radius, space, useTheme } from '@/ui/theme';
 import { TripPoster } from '@/ui/trip-poster';
 import { haptic, withTap } from '@/ui/haptics';
@@ -158,14 +161,7 @@ export default function MyTrips() {
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: space.xxxl, alignItems: 'center' }}>
         <View style={{ width: contentWidth, gap: space.xl, paddingTop: space.md }}>
           {trips.length === 0 ? (
-            <View style={{ minHeight: 420 }}>
-              <MessageState
-                icon="suitcase.rolling"
-                title="No trips yet"
-                message="Start a trip and invite your friends. Everything you capture stays sealed until the trip ends."
-                action={{ title: 'Create a trip', onPress: () => router.push('/trips/new') }}
-              />
-            </View>
+            <EmptyTrips contentWidth={contentWidth} />
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>
               {trips.map((trip) => (
@@ -250,6 +246,54 @@ const TripCard = memo(
     +a.trip.unlocksAt === +b.trip.unlocksAt &&
     +(a.trip.createdAt ?? 0) === +(b.trip.createdAt ?? 0),
 );
+
+/**
+ * No trips yet: overlapping trip photos running off both edges of the screen,
+ * then a short pitch and the two ways in (create, or join with a link).
+ */
+function EmptyTrips({ contentWidth }: { contentWidth: number }) {
+  const router = useRouter();
+  const { width } = useLayout();
+  // Wider than the screen, so the outer cards are cropped by its edges.
+  const imageWidth = Math.min(width * 1.2, 680);
+  return (
+    <Animated.View entering={FadeIn.duration(350)} style={{ gap: space.lg }}>
+      <Image
+        source={EMPTY_TRIPS_IMAGE}
+        style={{ width: imageWidth, height: imageWidth * (1005 / 1100), marginLeft: -(imageWidth - contentWidth) / 2 }}
+        contentFit="contain"
+        accessible={false}
+      />
+      {/* Quiet and centred: the photos are the visual, this is just the hint. */}
+      <View style={{ alignItems: 'center', gap: space.xs, paddingHorizontal: space.lg }}>
+        <Txt variant="headline" style={{ textAlign: 'center' }} accessibilityRole="header">
+          No trips yet
+        </Txt>
+        <Txt variant="subhead" tone="secondary" style={{ textAlign: 'center' }}>
+          Invite friends, capture together, and see it all when the trip ends.
+        </Txt>
+      </View>
+      <View style={{ alignItems: 'center', gap: space.md }}>
+        <Button
+          title="Create a trip"
+          icon="plus"
+          onPress={() => router.push('/trips/new')}
+          style={{ minHeight: 44, paddingHorizontal: space.xl }}
+        />
+        <Txt
+          variant="footnote"
+          tone="secondary"
+          accessibilityRole="link"
+          onPress={() => router.push('/join-link')}
+          style={{ textDecorationLine: 'underline' }}>
+          Join with a link
+        </Txt>
+      </View>
+    </Animated.View>
+  );
+}
+
+const EMPTY_TRIPS_IMAGE = require('@/assets/images/empty-trips.png');
 
 const styles = StyleSheet.create({
   // Matches the poster's rounded corners so the zoom starts from the card shape.

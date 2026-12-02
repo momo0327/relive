@@ -74,13 +74,20 @@ export default function JoinTrip() {
     return <MessageState icon="hand.raised" title="You can’t join this trip" message="The organizer removed you from this trip." action={{ title: 'Go to my trips', onPress: () => router.replace('/') }} />;
   }
 
+  // Home first, then the trip on top, so the trip page always has a back
+  // button that leads home (an invite link can open this page on its own).
+  function openTrip(tripId: string) {
+    router.dismissTo('/');
+    router.push(`/trips/${tripId}`);
+  }
+
   async function join() {
     setJoining(true);
     try {
       const tripId = await backend.acceptInvite(token!);
       if (!tripId) throw new Error('invalid_invite');
       ensureNotificationPermission().catch(() => undefined);
-      router.replace(`/trips/${tripId}`);
+      openTrip(tripId);
     } catch (e) {
       Alert.alert('Couldn’t join', friendlyError(e, 'This invite is no longer valid.'));
       setJoining(false);
@@ -121,7 +128,7 @@ export default function JoinTrip() {
         </Card>
 
         {preview.alreadyMember ? (
-          <Button title="Open trip" onPress={() => router.replace(`/trips/${preview.tripId}`)} />
+          <Button title="Open trip" onPress={() => openTrip(preview.tripId)} />
         ) : (
           <>
             <Button title="Join trip" onPress={join} loading={joining} />

@@ -21,7 +21,10 @@ export function TripPoster({
   createdAt,
   style,
   compact = false,
+  mini = false,
 }: {
+  /** Very small card (e.g. the sign-in wall): title on one line, shrunk to fit. */
+  mini?: boolean;
   /** Small card (e.g. the invite sheet): smaller title and date. */
   compact?: boolean;
   /** Shows "NOVEMBER" / "NOVEMBER 2025" under the title. */
@@ -49,13 +52,14 @@ export function TripPoster({
       <View style={[StyleSheet.absoluteFill, styles.titleWrap]} pointerEvents="none">
         <Txt
           variant="largeTitle"
-          numberOfLines={3}
+          numberOfLines={mini ? 1 : 3}
+          adjustsFontSizeToFit={mini}
           maxFontSizeMultiplier={1.4}
-          style={[styles.title, compact && styles.titleCompact, { color: titleColor }]}>
+          style={[styles.title, compact && styles.titleCompact, mini && styles.titleMini, { color: titleColor }]}>
           {name.toLocaleUpperCase()}
         </Txt>
         {createdAt ? (
-          <Txt maxFontSizeMultiplier={1.3} style={[styles.date, compact && styles.dateCompact, { color: titleColor }]}>
+          <Txt maxFontSizeMultiplier={1.3} style={[styles.date, (compact || mini) && styles.dateCompact, { color: titleColor }]}>
             {formatCreatedMonth(createdAt)}
           </Txt>
         ) : null}
@@ -66,6 +70,7 @@ export function TripPoster({
 
 const styles = StyleSheet.create({
   titleCompact: { fontSize: 24, lineHeight: 25 },
+  titleMini: { fontSize: 19, lineHeight: 21 },
   dateCompact: { fontSize: 9, letterSpacing: 1.5, marginTop: 0 },
   // Upper part of the card, like a travel poster.
   titleWrap: { alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: space.xl, paddingTop: '11%' },

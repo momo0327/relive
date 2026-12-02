@@ -17,7 +17,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Relive',
   slug: 'relive',
-  version: '1.0.0',
+  version: '1.0.1',
   scheme: 'relive',
   orientation: 'default',
   icon: './assets/images/icon.png',

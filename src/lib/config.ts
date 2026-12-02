@@ -12,6 +12,11 @@ export const config = {
   hasBackend: supabaseUrl.startsWith('https://') && supabaseKey.length > 0,
   /** Optional https origin with universal links configured, e.g. https://relive.app */
   inviteBaseUrl: (process.env.EXPO_PUBLIC_INVITE_BASE_URL ?? '').replace(/\/$/, ''),
+  /**
+   * Web page invite links point at when there are no universal links: it opens
+   * the app if installed, otherwise sends people to the App Store.
+   */
+  inviteWebUrl: (process.env.EXPO_PUBLIC_INVITE_WEB_URL ?? 'https://momo0327.github.io/relive/join/').replace(/\/?$/, '/'),
   privacyPolicyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? '',
   termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? '',
   supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? '',
