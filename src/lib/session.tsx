@@ -8,6 +8,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useState, type Rea
 import type { Backend } from './backend';
 import { readJson, removeJson, writeJson } from './kv';
 import { cancelAllTripNotifications } from './notifications';
+import { endAllCountdowns, registerLiveActivityToken, takeLiveActivityToken } from './live-activity';
 import { clearSignedMedia, liveBackend } from './live-backend';
 import { previewBackend, resetPreview } from './preview-backend';
 import { supabase } from './supabase';
@@ -74,6 +75,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // While signed in, the server gets this device's token for starting the
+  // reveal countdown on the Lock Screen (see lib/live-activity.ts).
+  const userId = session?.user.id ?? null;
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    const client = supabase;
+    return registerLiveActivityToken(async (token) => {
+      const { error } = await client.rpc('register_live_activity_token', { p_token: token });
+      if (error) throw error;
+    });
+  }, [userId]);
 
   const signInWithApple = useCallback(async () => {
     if (!supabase) throw new Error('Sign-in is not configured for this build.');
@@ -150,6 +163,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       return;
     }
     await cancelAllTripNotifications();
+    endAllCountdowns();
+    // This account's countdowns stop coming to this device.
+    const token = takeLiveActivityToken();
+    if (token) await supabase?.rpc('unregister_live_activity_token', { p_token: token }).then(() => undefined, () => undefined);
     clearSignedMedia();
     await supabase?.auth.signOut({ scope: 'local' });
   }, [preview]);
@@ -177,6 +194,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error('delete_failed');
     clearDeviceData();
     await cancelAllTripNotifications();
+    endAllCountdowns();
+    takeLiveActivityToken(); // the server dropped it with the account
     await supabase.auth.signOut({ scope: 'local' });
   }, [preview, session, clearDeviceData]);
 

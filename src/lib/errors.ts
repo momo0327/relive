@@ -3,6 +3,7 @@ const messages: Record<string, string> = {
   not_found: "This trip isn't available. You may have left or been removed.",
   forbidden: "You don't have permission to do that.",
   invalid_name: 'Give your trip a name (up to 80 characters).',
+  already_revealed: 'This trip has already been revealed, so its dates can’t change.',
   invalid_dates: 'Check the dates: the trip must end in the future and last at most 62 days.',
   rate_limited: 'Too many attempts. Please wait a while and try again.',
   trip_revealed: 'This trip has ended, so new invites are closed.',

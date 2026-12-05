@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useState } from 'react';
+import { PixelRatio, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { formatCreatedMonth } from '@/lib/format';
 
@@ -38,6 +39,10 @@ export function TripPoster({
 }) {
   // White over the darkened photo; on plain gradients, follow the tone.
   const titleColor = coverUrl || tone !== 'light' ? '#FFFFFF' : '#0E0F10';
+  const title = name.toLocaleUpperCase();
+  const [width, setWidth] = useState(0);
+  // Long single words shrink so they never break mid-word.
+  const fitted = mini ? null : fitTitle(title, width, compact ? 24 : 60);
   return (
     <Cover uri={coverUrl} cacheKey={coverKey} seed={seed} scrim={false} style={[{ aspectRatio: 4 / 5 }, style]}>
       {coverUrl ? (
@@ -49,14 +54,17 @@ export function TripPoster({
           pointerEvents="none"
         />
       ) : null}
-      <View style={[StyleSheet.absoluteFill, styles.titleWrap]} pointerEvents="none">
+      <View
+        style={[StyleSheet.absoluteFill, styles.titleWrap]}
+        pointerEvents="none"
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width - 2 * space.xl)}>
         <Txt
           variant="largeTitle"
           numberOfLines={mini ? 1 : 3}
           adjustsFontSizeToFit={mini}
-          maxFontSizeMultiplier={1.4}
-          style={[styles.title, compact && styles.titleCompact, mini && styles.titleMini, { color: titleColor }]}>
-          {name.toLocaleUpperCase()}
+          maxFontSizeMultiplier={fitted ? 1 : 1.4}
+          style={[styles.title, compact && styles.titleCompact, mini && styles.titleMini, fitted, { color: titleColor }]}>
+          {title}
         </Txt>
         {createdAt ? (
           <Txt maxFontSizeMultiplier={1.3} style={[styles.date, (compact || mini) && styles.dateCompact, { color: titleColor }]}>
@@ -66,6 +74,19 @@ export function TripPoster({
       </View>
     </Cover>
   );
+}
+
+// Protest Strike capitals are about this wide per letter, as a share of the font size (with margin).
+const LETTER_WIDTH = 0.64;
+
+/** A smaller title size when the longest word wouldn't fit the card's width at full size. */
+function fitTitle(title: string, width: number, size: number) {
+  if (width <= 0) return null;
+  const longest = Math.max(...title.split(/\s+/).map((w) => w.length), 1);
+  const scaled = size * Math.min(PixelRatio.getFontScale(), 1.4);
+  const fit = Math.floor(width / (longest * LETTER_WIDTH));
+  if (fit >= scaled) return null;
+  return { fontSize: fit, lineHeight: fit };
 }
 
 const styles = StyleSheet.create({

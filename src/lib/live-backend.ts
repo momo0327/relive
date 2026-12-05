@@ -203,6 +203,10 @@ export const liveBackend: Backend = {
     if (coverUri) await uploadCover(tripId, coverUri);
   },
 
+  async setTripDates(tripId, startsAt, unlocksAt) {
+    await rpc('set_trip_dates', { p_trip: tripId, p_starts_at: startsAt.toISOString(), p_unlocks_at: unlocksAt.toISOString() });
+  },
+
   createInvite: (tripId) => rpc<string>('create_invite', { p_trip: tripId }),
   revokeInvites: (tripId) => rpc('revoke_trip_invites', { p_trip: tripId }),
 

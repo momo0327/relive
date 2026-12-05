@@ -37,7 +37,8 @@
             "store/apple/screenshot/en-US/APP_IPHONE_67/02-sealed.jpg",
             "store/apple/screenshot/en-US/APP_IPHONE_67/03-relive-together.jpg"
           ]
-        }
+        },
+        "releaseNotes": "A fresh look and easier invites:\n• New welcome screen and onboarding that show how Relive works\n• Invite links now work for friends who don't have Relive yet: they're sent to the App Store, then straight into your trip\n• A new start screen when you don't have any trips yet\n• Smoother navigation after joining a trip, plus fixes and speed improvements"
       }
     }
   }

@@ -201,8 +201,15 @@ export default function TripOptions() {
               label="Edit name & cover"
               chevron
               last={trip.status === 'revealed'}
-              onPress={() => router.push(`/trips/${id}/edit`)}
+              onPress={() => {
+                // Opens as a page over the trip, not inside this sheet.
+                router.dismissTo(`/trips/${id}`);
+                router.push(`/trips/${id}/edit`);
+              }}
             />
+          ) : null}
+          {trip.isOwner && trip.status !== 'revealed' ? (
+            <SettingsRow icon="calendar" label="Change dates" chevron onPress={() => router.push(`/trips/${id}/dates`)} />
           ) : null}
           {trip.status !== 'revealed' ? (
             <SettingsRow icon="link" label="Invite friends" chevron last onPress={() => router.push(`/trips/${id}/invite`)} />

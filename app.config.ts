@@ -17,7 +17,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Relive',
   slug: 'relive',
-  version: '1.0.1',
+  version: '1.0.2',
   scheme: 'relive',
   orientation: 'default',
   icon: './assets/images/icon.png',
@@ -84,6 +84,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-video', { supportsPictureInPicture: false, supportsBackgroundPlayback: false }],
     // Local notifications only: no APNs entitlement or push key needed.
     ['expo-notifications', { enableRemoteNotifications: false }],
+    // Reveal countdown Live Activity (src/live-activities/reveal-countdown.tsx),
+    // started by the server with an APNs push 30 minutes before a trip unlocks.
+    ['expo-widgets', { enablePushNotifications: true }],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
   owner: 'momodev03',

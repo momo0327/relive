@@ -146,6 +146,15 @@ export const previewBackend: Backend = {
     }
   },
 
+  async setTripDates(tripId, startsAt, unlocksAt) {
+    await wait(300);
+    const trip = findTrip(tripId);
+    if (trip.status === 'revealed') throw new Error('already_revealed');
+    trip.startsAt = startsAt;
+    trip.unlocksAt = unlocksAt;
+    refreshStatus(trip);
+  },
+
   async createInvite() {
     return `preview${Crypto.randomUUID().replace(/-/g, '').slice(0, 25)}`;
   },

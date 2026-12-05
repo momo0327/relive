@@ -74,7 +74,8 @@ function AppStack() {
           contentStyle: { backgroundColor: c.background },
         }}>
         <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="welcome" options={{ headerShown: false }} />
+          {/* Already there when the splash screen fades, and after signing out: no slide-in. */}
+          <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="email-sign-in" options={{ ...sheet, title: 'Sign in with email', sheetAllowedDetents: [1] }} />
         </Stack.Protected>
 
@@ -86,7 +87,8 @@ function AppStack() {
           <Stack.Screen
             name="index"
             // The visible "Memories" heading is drawn in the page itself (see index.tsx).
-            options={{ title: 'Memories', headerTitle: '', headerTransparent: true }}
+            // No slide-in when it replaces the welcome screen after signing in.
+            options={{ title: 'Memories', headerTitle: '', headerTransparent: true, animation: 'none' }}
           />
           <Stack.Screen name="join-link" options={{ ...sheet, title: 'Join a Trip', sheetAllowedDetents: [0.55, 1] }} />
           {/* Fades in full screen, as its own focused flow. */}
@@ -108,7 +110,9 @@ function AppStack() {
             options={{ title: '', headerTransparent: true, fullScreenGestureEnabled: false }}
           />
           <Stack.Screen name="trips/[id]/invite" options={{ ...sheet, headerShown: false, sheetAllowedDetents: 'fitToContents' }} />
-          <Stack.Screen name="trips/[id]/edit" options={{ ...sheet, title: 'Edit Trip', sheetAllowedDetents: [1] }} />
+          {/* A full page, pushed from the trip (Trip Options closes first). */}
+          <Stack.Screen name="trips/[id]/edit" options={{ title: 'Edit Trip' }} />
+          <Stack.Screen name="trips/[id]/dates" options={{ ...sheet, title: 'Trip Dates', sheetAllowedDetents: [1] }} />
           <Stack.Screen name="trips/[id]/options" options={{ ...sheet, title: 'Trip Options', sheetAllowedDetents: [0.7, 1] }} />
           <Stack.Screen name="trips/[id]/saved" options={{ ...sheet, headerShown: false, sheetAllowedDetents: 'fitToContents' }} />
           <Stack.Screen name="trips/[id]/capture" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }} />

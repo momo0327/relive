@@ -1,23 +1,30 @@
-import { Stack, useLocalSearchParams, usePreventZoomTransitionDismissal, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, usePreventZoomTransitionDismissal, useRoute, useRouter } from 'expo-router';
+import { useNavigationState } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { formatTripDates } from '@/lib/format';
 import { useSession } from '@/lib/session';
-import { withLocalCover } from '@/lib/trip-list';
+import { takeTripStale, withLocalCover } from '@/lib/trip-list';
 import { getTripPreview } from '@/lib/trip-preview';
 import { useLoad } from '@/lib/use-load';
 import { GalleryView } from '@/screens/gallery';
 import { LockedTripView } from '@/screens/locked-trip';
 import { ErrorState, LoadingState } from '@/ui/states';
 import { withTap } from '@/ui/haptics';
-import { IconButton, Txt } from '@/ui/primitives';
+import { Txt } from '@/ui/primitives';
 import { useTheme } from '@/ui/theme';
 
 export default function TripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const route = useRoute();
+  // Whether this page has a screen under it in its own stack, following the
+  // stack's live state. (Checking once on mount isn't enough: right after
+  // signing in, the first render can still see the stack before this page was
+  // pushed, which added a second back button.)
+  const hasScreenBelow = useNavigationState((state) => state.routes.findIndex((r) => r.key === route.key) > 0);
   const { backend } = useSession();
   // Swipe-to-close (the card zooming back) only from the top of the page (the
   // cover banner): swipe down or across there to close. Swipes in the gallery
@@ -27,7 +34,10 @@ export default function TripScreen() {
   const c = useTheme();
   // Once the gallery filter is pinned, the header sits on the page colour instead of the photo.
   const [stuck, setStuck] = useState(false);
-  const { data: loaded, error, reload } = useLoad(() => backend.getTrip(id), { refocusAfterMs: 60_000 });
+  const { data: loaded, error, reload } = useLoad(() => backend.getTrip(id), {
+    refocusAfterMs: 60_000,
+    stale: () => takeTripStale(id),
+  });
   // Until the details arrive, draw from the home card's data so the zoom
   // transition lands on the cover, not a loading screen.
   const [preview] = useState(() => getTripPreview(id));
@@ -73,19 +83,22 @@ export default function TripScreen() {
               </View>
             )
           : () => null,
-        headerRight: undefined,
-        // Opened with nothing underneath (e.g. from an invite link): still offer a way home.
-        headerLeft: router.canGoBack()
-          ? undefined
-          : () => <IconButton icon="chevron.left" label="Back to trips" glass onPress={() => router.replace('/')} />,
       }}
     />
+  );
+  // Opened with nothing underneath (e.g. from an invite link): still offer a way
+  // home, as a native header button like the options button.
+  const backHome = hasScreenBelow ? null : (
+    <Stack.Toolbar placement="left">
+      <Stack.Toolbar.Button icon="chevron.left" accessibilityLabel="Back to trips" onPress={withTap(() => router.replace('/'))} />
+    </Stack.Toolbar>
   );
 
   if (!trip) {
     return (
       <>
         {header}
+        {backHome}
         {error ? <ErrorState message={error} onRetry={reload} /> : <LoadingState label="Loading trip" />}
       </>
     );
@@ -94,6 +107,7 @@ export default function TripScreen() {
   return (
     <>
       {header}
+      {backHome}
       {/* Native header item, drawn with Liquid Glass on iOS 26. */}
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button

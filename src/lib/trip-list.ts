@@ -41,6 +41,17 @@ export function takeTripListStale() {
   return was;
 }
 
+const staleTrips = new Set<string>();
+
+/** The trip page reloads from the server on its next focus (e.g. after its dates changed). */
+export function markTripStale(tripId: string) {
+  staleTrips.add(tripId);
+}
+
+export function takeTripStale(tripId: string) {
+  return staleTrips.delete(tripId);
+}
+
 export function setLocalCover(tripId: string, uri: string | null) {
   if (uri) localCovers.set(tripId, uri);
   else localCovers.delete(tripId);

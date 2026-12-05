@@ -21,3 +21,6 @@ verify_jwt = true
 
 [functions.purge-media]
 verify_jwt = false
+
+[functions.reveal-countdown]
+verify_jwt = false

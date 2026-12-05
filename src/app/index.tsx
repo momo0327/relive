@@ -6,6 +6,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { formatTripDates, plural } from '@/lib/format';
 import { syncTripNotifications } from '@/lib/notifications';
+import { endFinishedCountdowns } from '@/lib/live-activity';
 import { useSession } from '@/lib/session';
 import { onTripListChange, takeTripListStale, withLocalCover } from '@/lib/trip-list';
 import { setTripPreview } from '@/lib/trip-preview';
@@ -78,7 +79,10 @@ export default function MyTrips() {
 
   // Keep this device's reminders and reveal alerts in step with the trip list.
   useEffect(() => {
-    if (data && mode === 'live') syncTripNotifications(data).catch(() => undefined);
+    if (data && mode === 'live') {
+      syncTripNotifications(data).catch(() => undefined);
+      endFinishedCountdowns(data);
+    }
   }, [data, mode]);
 
   // Continue an invite that was opened before signing in.

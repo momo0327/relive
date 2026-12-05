@@ -358,6 +358,24 @@ await test('only the organizer can rename a trip, with the same name rules', asy
   assert.equal(name, 'New name');
 });
 
+await test('only the organizer changes dates, and only before the reveal', async () => {
+  const t = (await as('bob', `select public.create_trip('Dates', $1, $2) as id`, [iso(0), iso(day)])).rows[0].id;
+  const tok = (await as('bob', `select public.create_invite($1) as t`, [t])).rows[0].t;
+  await as('carol', `select public.accept_invite($1)`, [tok]);
+  await rejects(as('carol', `select public.set_trip_dates($1, $2, $3)`, [t, iso(0), iso(2 * day)]), /forbidden/);
+  await rejects(as('mallory', `select public.set_trip_dates($1, $2, $3)`, [t, iso(0), iso(2 * day)]), /forbidden/);
+  // Same limits as creating a trip.
+  await rejects(as('bob', `select public.set_trip_dates($1, $2, $3)`, [t, iso(0), iso(-day)]), /invalid_dates/);
+  await rejects(as('bob', `select public.set_trip_dates($1, $2, $3)`, [t, iso(0), iso(63 * day)]), /invalid_dates/);
+  await as('bob', `select public.set_trip_dates($1, $2, $3)`, [t, iso(day), iso(5 * day)]);
+  const trip = (await as('carol', `select public.get_trip($1) as t`, [t])).rows[0].t;
+  assert.equal(new Date(trip.unlocks_at).getTime() > Date.now() + 4 * day, true);
+
+  // Once revealed, the dates are final: no re-sealing memories.
+  await db.query(`update public.trips set starts_at = now() - interval '3 days', unlocks_at = now() - interval '1 hour' where id = $1`, [t]);
+  await rejects(as('bob', `select public.set_trip_dates($1, $2, $3)`, [t, iso(-3 * day), iso(5 * day)]), /already_revealed/);
+});
+
 await test('invite preview shows the trip cover, not memories, only with a valid invite', async () => {
   const t = (await as('bob', `select public.create_trip('Card', $1, $2) as id`, [iso(0), iso(day)])).rows[0].id;
   const cover = `${t}/cover-11111111-1111-4111-8111-111111111111.jpg`;
@@ -387,6 +405,53 @@ await test('invite preview shows the trip cover, not memories, only with a valid
   const again = (await as('carol', `select public.preview_invite($1) as p`, [tok])).rows[0].p;
   assert.equal(again.banned, true);
   assert.equal(again.cover_path, null);
+});
+
+await test('live activity tokens: private, per device, used only by the server', async () => {
+  const minute = 60 * 1000;
+  const tokA = 'ab'.repeat(32);
+  const tokB = 'cd'.repeat(32);
+  const t = (await as('bob', `select public.create_trip('Countdown', $1, $2) as id`, [iso(-day), iso(20 * minute)])).rows[0].id;
+  const later = (await as('bob', `select public.create_trip('Later', $1, $2) as id`, [iso(-day), iso(3 * day)])).rows[0].id;
+  const inv = (await as('bob', `select public.create_invite($1) as t`, [t])).rows[0].t;
+  await as('carol', `select public.accept_invite($1)`, [inv]);
+
+  await rejects(as('bob', `select public.register_live_activity_token('not a token')`), /invalid_token/);
+  await as('bob', `select public.register_live_activity_token($1)`, [tokA.toUpperCase()]);
+  await as('carol', `select public.register_live_activity_token($1)`, [tokB]);
+  // Nobody can read tokens, not even their own; nor call the server's query.
+  await rejects(as('bob', `select * from public.live_activity_tokens`), /permission denied/);
+  await rejects(as('bob', `select * from public.live_activity_starts`), /permission denied/);
+  await rejects(as('bob', `select * from public.due_reveal_countdowns()`), /permission denied/);
+
+  const due = async () => {
+    await db.exec(`set role service_role`);
+    try {
+      return (await db.query(`select trip_id, user_id, token from public.due_reveal_countdowns() where trip_id in ($1, $2)`, [t, later])).rows;
+    } finally {
+      await db.exec(`reset role`);
+    }
+  };
+  // Only the trip unlocking within 30 minutes, for each member's device.
+  let rows = await due();
+  assert.deepEqual(rows.map((r) => r.token).sort(), [tokA, tokB]);
+  assert.ok(rows.every((r) => r.trip_id === t));
+
+  // Once started for a member, not again.
+  await db.query(`insert into public.live_activity_starts (trip_id, user_id, unlocks_at) select id, $2, unlocks_at from public.trips where id = $1`, [t, users.bob]);
+  rows = await due();
+  assert.deepEqual(rows.map((r) => r.token), [tokB]);
+
+  // Signing out on a device removes only your own token from it.
+  await as('mallory', `select public.unregister_live_activity_token($1)`, [tokB]);
+  assert.equal((await due()).length, 1);
+  await as('carol', `select public.unregister_live_activity_token($1)`, [tokB]);
+  assert.equal((await due()).length, 0);
+
+  // A device that signs in to another account follows it.
+  await as('mallory', `select public.register_live_activity_token($1)`, [tokA]);
+  const owner = (await db.query(`select user_id from public.live_activity_tokens where token = $1`, [tokA])).rows[0].user_id;
+  assert.equal(owner, users.mallory);
 });
 
 await test('anon role cannot call RPCs', async () => {
