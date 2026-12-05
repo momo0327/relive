@@ -20,11 +20,12 @@ export default function TripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const route = useRoute();
-  // Whether this page has a screen under it in its own stack, following the
-  // stack's live state. (Checking once on mount isn't enough: right after
-  // signing in, the first render can still see the stack before this page was
-  // pushed, which added a second back button.)
-  const hasScreenBelow = useNavigationState((state) => state.routes.findIndex((r) => r.key === route.key) > 0);
+  // Whether this page is the bottom of its stack (opened with nothing under it,
+  // e.g. from an invite link), following the stack's live state. Right after
+  // signing in, the first render can still see the stack from before this page
+  // was pushed; "not in the stack yet" must not count as alone, or a second
+  // back button flashes in and the first back loses its zoom.
+  const isBottom = useNavigationState((state) => state.routes.findIndex((r) => r.key === route.key) === 0);
   const { backend } = useSession();
   // Swipe-to-close (the card zooming back) only from the top of the page (the
   // cover banner): swipe down or across there to close. Swipes in the gallery
@@ -88,7 +89,7 @@ export default function TripScreen() {
   );
   // Opened with nothing underneath (e.g. from an invite link): still offer a way
   // home, as a native header button like the options button.
-  const backHome = hasScreenBelow ? null : (
+  const backHome = !isBottom ? null : (
     <Stack.Toolbar placement="left">
       <Stack.Toolbar.Button icon="chevron.left" accessibilityLabel="Back to trips" onPress={withTap(() => router.replace('/'))} />
     </Stack.Toolbar>
