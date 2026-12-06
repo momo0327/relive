@@ -32,6 +32,9 @@ import { readJson, writeJson } from '@/lib/kv';
 
 const SEEN_FILE = 'unlock-seen';
 const SIZE = 132;
+// Drawn at its largest resting size (zoomed in, open) and scaled down from there:
+// scaling the symbol images up is what makes them look pixelated.
+const HD = 1.6;
 const LAYERS = 16; // thickness of the lock, back to front
 const DEPTH = 1.8; // points between layers (close enough that the side looks solid)
 
@@ -196,7 +199,7 @@ export function UnlockReveal({ tripId, onOpen, onDone }: { tripId: string; onOpe
     opacity: appear.value * (1 - exit.value),
     transform: [
       { translateY: interpolate(appear.value, [0, 1], [60, 0]) + interpolate(float.value, [0, 1], [-6, 6]) * (1 - open.value) },
-      { scale: zoom.value * pulse.value * (1 + exit.value * 5) },
+      { scale: (zoom.value * pulse.value * (1 + exit.value * 5)) / HD },
       { rotateZ: `${wiggle.value}deg` },
     ],
   }));
@@ -204,7 +207,7 @@ export function UnlockReveal({ tripId, onOpen, onDone }: { tripId: string; onOpe
   const closedStyle = useAnimatedStyle(() => ({ opacity: 1 - open.value }));
   const openStyle = useAnimatedStyle(() => ({
     opacity: open.value,
-    transform: [{ translateY: -shackle.value * 10 }],
+    transform: [{ translateY: -shackle.value * 10 * HD }],
   }));
   const hintStyle = useAnimatedStyle(() => ({ opacity: hint.value * (1 - exit.value) }));
   const glowStyle = useAnimatedStyle(() => ({
@@ -263,7 +266,7 @@ function LockLayer({
   openStyle: AnimatedStyle;
 }) {
   const front = layer === LAYERS - 1;
-  const depth = (LAYERS - 1 - layer) * DEPTH; // 0 for the face
+  const depth = (LAYERS - 1 - layer) * DEPTH * HD; // 0 for the face
   const t = layer / (LAYERS - 1);
   const color = front ? FACE : mix(SIDE_BACK, SIDE_FRONT, t);
 
@@ -271,7 +274,7 @@ function LockLayer({
     const rad = (angle.value * Math.PI) / 180;
     return {
       transform: [
-        { perspective: 700 },
+        { perspective: 700 * HD },
         // Slices sit behind the face; turning shows them as the lock's side.
         { translateX: -depth * Math.sin(rad) },
         { rotateY: `${angle.value}deg` },
@@ -281,10 +284,10 @@ function LockLayer({
   return (
     <Animated.View style={[StyleSheet.absoluteFill, sliceStyle]}>
       <Animated.View style={[StyleSheet.absoluteFill, closedStyle]}>
-        <SymbolView name="lock.fill" size={SIZE} tintColor={color} weight="bold" style={styles.symbol} />
+        <SymbolView name="lock.fill" size={SIZE * HD} tintColor={color} weight="bold" style={styles.symbol} />
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, openStyle]}>
-        <SymbolView name="lock.open.fill" size={SIZE} tintColor={color} weight="bold" style={styles.symbol} />
+        <SymbolView name="lock.open.fill" size={SIZE * HD} tintColor={color} weight="bold" style={styles.symbol} />
       </Animated.View>
     </Animated.View>
   );
@@ -337,8 +340,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   center: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
-  lock: { width: SIZE * 1.3, height: SIZE * 1.3 },
-  symbol: { width: SIZE * 1.3, height: SIZE * 1.3 },
+  lock: { width: SIZE * HD * 1.3, height: SIZE * HD * 1.3 },
+  symbol: { width: SIZE * HD * 1.3, height: SIZE * HD * 1.3 },
   // Soft light: small cores with wide shadows, so there's no hard edge.
   glow: {
     position: 'absolute',

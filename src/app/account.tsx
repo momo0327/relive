@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { useFocusEffect, useRouter } from 'expo-router';
+import type { SymbolViewProps } from 'expo-symbols';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
@@ -25,6 +26,7 @@ export default function Settings() {
   const [pref, setPref] = useAppearancePref();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [stats, setStats] = useState<{ locks: number; memories: number } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [reminders, setReminders] = useState(notificationsEnabled);
 
@@ -50,6 +52,16 @@ export default function Settings() {
       backend
         .getProfile()
         .then(setProfile)
+        .catch(() => undefined);
+      // Trips that have unlocked, and the memories you've added across all of them.
+      backend
+        .listTrips()
+        .then((trips) =>
+          setStats({
+            locks: trips.filter((t) => t.status === 'revealed').length,
+            memories: trips.reduce((sum, t) => sum + t.myMemoryCount, 0),
+          }),
+        )
         .catch(() => undefined);
     }, [backend]),
   );
@@ -142,6 +154,11 @@ export default function Settings() {
           <Icon name="pencil" size={18} color={c.textSecondary} />
         </Pressable>
 
+        <View style={styles.stats}>
+          <StatCard icon="lock.open.fill" value={stats?.locks} label={stats?.locks === 1 ? 'Lock collected' : 'Locks collected'} />
+          <StatCard icon="photo.stack.fill" value={stats?.memories} label={stats?.memories === 1 ? 'Memory made' : 'Memories made'} />
+        </View>
+
         {/* Preferences and information */}
         <View style={[styles.card, { backgroundColor: c.surface }]}>
           <SettingsRow icon="circle.lefthalf.filled" label="Match system">
@@ -218,7 +235,33 @@ export default function Settings() {
   );
 }
 
+function StatCard({ icon, value, label }: { icon: SymbolViewProps['name']; value: number | undefined; label: string }) {
+  const c = useTheme();
+  return (
+    <View
+      style={[styles.card, styles.stat, { backgroundColor: c.surface }]}
+      accessible
+      accessibilityLabel={value === undefined ? label : `${value} ${label}`}>
+      <View style={styles.statValue}>
+        <View style={[styles.statIcon, { backgroundColor: c.background }]}>
+          <Icon name={icon} size={17} color={c.text} />
+        </View>
+        <Txt variant="title2" style={{ fontWeight: '700', fontVariant: ['tabular-nums'], flexShrink: 1 }} maxFontSizeMultiplier={1.4} numberOfLines={1}>
+          {value === undefined ? '–' : value.toLocaleString()}
+        </Txt>
+      </View>
+      <Txt variant="footnote" tone="secondary" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+        {label}
+      </Txt>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, overflow: 'hidden' },
+  stats: { flexDirection: 'row', gap: space.md },
+  stat: { flex: 1, paddingHorizontal: space.lg, paddingVertical: space.md, gap: 2 },
+  statValue: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  statIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   profile: { flexDirection: 'row', alignItems: 'center', gap: space.lg, padding: space.lg },
 });
