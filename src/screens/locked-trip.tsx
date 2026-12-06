@@ -102,20 +102,14 @@ export function LockedTripView({
 function CountdownBoxes({ unlocksAt, onElapsed }: { unlocksAt: Date; onElapsed: () => void }) {
   const c = useTheme();
   const remaining = useCountdown(unlocksAt, onElapsed);
-  const parts = splitDuration(remaining);
+  // Holds at zero once time is up, until the unlock animation takes over.
+  const parts = splitDuration(Math.max(0, remaining));
   const units: [number, string][] = [
     [parts.days, 'Days'],
     [parts.hours, 'Hours'],
     [parts.minutes, 'Minutes'],
     [parts.seconds, 'Seconds'],
   ];
-  if (remaining <= 0) {
-    return (
-      <Txt variant="title2" tone="accent" accessibilityLiveRegion="polite">
-        Unlocking…
-      </Txt>
-    );
-  }
   return (
     <View style={{ flexDirection: 'row', gap: space.sm, alignSelf: 'stretch' }} accessible accessibilityRole="timer" accessibilityLabel={`Unlocks in ${spokenDuration(parts)}`}>
       {units.map(([value, unit]) => (

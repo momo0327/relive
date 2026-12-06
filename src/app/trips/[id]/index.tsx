@@ -9,12 +9,15 @@ import { useSession } from '@/lib/session';
 import { takeTripStale, withLocalCover } from '@/lib/trip-list';
 import { getTripPreview } from '@/lib/trip-preview';
 import { useLoad } from '@/lib/use-load';
-import { GalleryView } from '@/screens/gallery';
+import { GalleryView, startGalleryRipple } from '@/screens/gallery';
 import { LockedTripView } from '@/screens/locked-trip';
 import { ErrorState, LoadingState } from '@/ui/states';
 import { withTap } from '@/ui/haptics';
 import { Txt } from '@/ui/primitives';
+import { hasSeenUnlock, UnlockReveal } from '@/ui/unlock-reveal';
 import { useTheme } from '@/ui/theme';
+
+const noop = () => undefined;
 
 export default function TripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -43,6 +46,13 @@ export default function TripScreen() {
   // transition lands on the cover, not a loading screen.
   const [preview] = useState(() => getTripPreview(id));
   const trip = loaded ? withLocalCover(loaded) : preview;
+  // The unlock animation, the first time this trip is opened revealed on this phone.
+  const [seenUnlock] = useState(() => hasSeenUnlock(id));
+  const [unlockDone, setUnlockDone] = useState(false);
+  const [unlockOpened, setUnlockOpened] = useState(false);
+  const playUnlock = loaded?.status === 'revealed' && !seenUnlock && !unlockDone;
+  // Until the lock opens, a just-unlocked trip still shows its locked page.
+  const showLocked = trip?.status !== 'revealed' || (!seenUnlock && !unlockOpened);
   const polls = useRef(0);
   const pollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -117,11 +127,25 @@ export default function TripScreen() {
           onPress={withTap(() => router.push(`/trips/${id}/options`))}
         />
       </Stack.Toolbar>
-      {trip.status === 'revealed' ? (
+      {!showLocked ? (
         <GalleryView trip={trip} onStuckChange={setStuck} />
       ) : (
-        <LockedTripView trip={trip} onReload={reload} onCountdownElapsed={onCountdownElapsed} />
+        <LockedTripView
+          trip={trip}
+          onReload={reload}
+          onCountdownElapsed={trip.status === 'revealed' ? noop : onCountdownElapsed}
+        />
       )}
+      {playUnlock ? (
+        <UnlockReveal
+          tripId={id}
+          onOpen={() => {
+            startGalleryRipple(id);
+            setUnlockOpened(true);
+          }}
+          onDone={() => setUnlockDone(true)}
+        />
+      ) : null}
     </>
   );
 }

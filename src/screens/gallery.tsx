@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import {
   PanResponder,
   Platform,
@@ -14,6 +14,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatDuration, plural } from '@/lib/format';
@@ -45,6 +46,68 @@ function tileRatio(item: MediaItem) {
   return Math.min(1.5, Math.max(0.7, item.height / item.width));
 }
 
+// Set by the unlock animation as it opens: the first tiles to appear ripple in
+// one after another, and the recap waits until they have.
+let ripple: { tripId: string; start: number | null } | null = null;
+const RIPPLE_STEP = 140;
+// Waits for the unlock animation's blur to clear, so the first tiles are seen.
+const RIPPLE_START = 650;
+const RIPPLE_TILES = 24;
+const RIPPLE_WINDOW = 1500;
+
+export function startGalleryRipple(tripId: string) {
+  ripple = { tripId, start: null };
+}
+
+/** This tile's ripple delay, or null for no ripple (any other time). */
+function takeRippleDelay(tripId: string, index: number): number | null {
+  if (!ripple || ripple.tripId !== tripId) return null;
+  const now = Date.now();
+  ripple.start ??= now;
+  if (now - ripple.start > RIPPLE_WINDOW) {
+    ripple = null;
+    return null;
+  }
+  return RIPPLE_START + Math.min(index, RIPPLE_TILES) * RIPPLE_STEP;
+}
+
+/**
+ * Normally just the tile. Right after an unlock, the tile with a skeleton over
+ * it that dissolves on its turn (decided once per cell, so it never remounts).
+ */
+function RippleIn({ tripId, index, children }: { tripId: string; index: number; children: ReactNode }) {
+  const [delay] = useState(() => takeRippleDelay(tripId, index));
+  if (delay === null) return children;
+  return (
+    <View>
+      {children}
+      <RippleCover delay={delay} />
+    </View>
+  );
+}
+
+/** Pulses like a skeleton, dissolves at `delay`, then removes itself. */
+function RippleCover({ delay }: { delay: number }) {
+  const c = useTheme();
+  const [gone, setGone] = useState(false);
+  const revealed = useSharedValue(0);
+  const glow = useSharedValue(0);
+  useEffect(() => {
+    glow.set(withRepeat(withTiming(1, { duration: 520 }), -1, true));
+    revealed.set(withDelay(delay, withTiming(1, { duration: 420, easing: Easing.out(Easing.quad) })));
+    const timer = setTimeout(() => setGone(true), delay + 450);
+    return () => clearTimeout(timer);
+  }, [delay, revealed, glow]);
+  const cover = useAnimatedStyle(() => ({ opacity: 1 - revealed.value }));
+  const shine = useAnimatedStyle(() => ({ opacity: glow.value * 0.08 }));
+  if (gone) return null;
+  return (
+    <Animated.View pointerEvents="none" style={[styles.rippleCover, { backgroundColor: c.surface }, cover]}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.rippleShine, shine]} />
+    </Animated.View>
+  );
+}
+
 export function GalleryView({ trip, onStuckChange }: { trip: TripDetail; onStuckChange?: (stuck: boolean) => void }) {
   const router = useRouter();
   const c = useTheme();
@@ -58,8 +121,13 @@ export function GalleryView({ trip, onStuckChange }: { trip: TripDetail; onStuck
   useEffect(() => {
     if (data) setRecapData(trip, data);
     if (data && data.length > 0 && !recapSeen(trip.id)) {
-      markRecapSeen(trip.id);
-      router.push(`/trips/${trip.id}/recap`);
+      // Just unlocked: let the photos ripple in first.
+      const wait = ripple?.tripId === trip.id ? RIPPLE_START + RIPPLE_TILES * RIPPLE_STEP + 700 : 0;
+      const timer = setTimeout(() => {
+        markRecapSeen(trip.id);
+        router.push(`/trips/${trip.id}/recap`);
+      }, wait);
+      return () => clearTimeout(timer);
     }
   }, [data, trip, router]);
   // Selection mode for "Choose memories…" export; null when not selecting.
@@ -172,6 +240,7 @@ export function GalleryView({ trip, onStuckChange }: { trip: TripDetail; onStuck
                 renderItem: ({ item, index }) => {
                   const m = item as MediaItem;
                   return (
+                    <RippleIn tripId={trip.id} index={index}>
                     <View style={{ padding: GAP / 2 }}>
                       <Tile
                         item={m}
@@ -181,6 +250,7 @@ export function GalleryView({ trip, onStuckChange }: { trip: TripDetail; onStuck
                         onPress={onTilePress}
                       />
                     </View>
+                    </RippleIn>
                   );
                 },
               }
@@ -587,6 +657,9 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
   },
   tile: { borderRadius: 14, overflow: 'hidden' },
+  // Same inset and corners as a tile (its cell has GAP / 2 padding).
+  rippleShine: { backgroundColor: '#FFFFFF' },
+  rippleCover: { position: 'absolute', top: GAP / 2, left: GAP / 2, right: GAP / 2, bottom: GAP / 2, borderRadius: 14, overflow: 'hidden' },
   duration: {
     position: 'absolute',
     left: 8,
