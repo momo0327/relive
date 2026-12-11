@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -21,8 +21,8 @@ import { readJson, writeJson } from '@/lib/kv';
 
 /**
  * The moment a trip's memories unlock: over the locked page a white lock
- * floats up and spins towards you, then waits; three quick taps snap it open
- * with a burst of light and it flies past into the gallery. Plays once per
+ * floats up and spins towards you, then snaps open by itself with a burst of
+ * light and flies past into the gallery. Plays once per
  * trip on this device (the first time it's opened revealed).
  *
  * The lock is SF Symbols stacked in layers, so it has real thickness while it
@@ -42,11 +42,10 @@ const DEPTH = 1.8; // points between layers (close enough that the side looks so
 const START = 650;
 const SPIN_START = START + 450;
 const SPIN_END = START + 1650;
-// After the spin the lock waits for taps; the rest is timed from the unlocking tap.
+// A beat after the spin it opens; the rest is timed from the opening.
+const OPEN_AT = SPIN_END + 250;
 const EXIT_AFTER = 380;
 const DONE_AFTER = EXIT_AFTER + 480;
-const TAPS_TO_OPEN = 3;
-const TAP_GAP = 600; // taps further apart than this start the count again
 
 // Trips that have played it, read from disk once and kept in memory.
 let seen: Set<string> | null = null;
@@ -87,12 +86,7 @@ export function UnlockReveal({ tripId, onOpen, onDone }: { tripId: string; onOpe
   const shackle = useSharedValue(0);
   const burst = useSharedValue(0);
   const exit = useSharedValue(0);
-  const wiggle = useSharedValue(0); // degrees of tilt
-  const pulse = useSharedValue(1);
-  const hint = useSharedValue(0);
   const finished = useRef(false);
-  const ready = useRef(false); // taps count once the spin has finished
-  const taps = useRef({ count: 0, last: 0 });
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Stable, so a re-render of the trip page doesn't restart the animation.
@@ -119,8 +113,23 @@ export function UnlockReveal({ tripId, onOpen, onDone }: { tripId: string; onOpe
   }, []);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  useEffect(() => {
+  const unlock = useCallback(() => {
+    if (opened.current) return;
+    zoom.set(withSpring(1.6, { damping: 9, stiffness: 180 }));
+    open.set(withTiming(1, { duration: 90 }));
+    shackle.set(withSequence(withTiming(1, { duration: 120 }), withSpring(0.75, { damping: 6, stiffness: 220 })));
+    burst.set(withTiming(1, { duration: 750, easing: Easing.out(Easing.quad) }));
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
+    at(90, () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined));
+    // The gallery replaces the locked page under the burst, and its photos ripple in.
+    at(60, reveal);
+    // Clear the blur so the ripple shows, and fly past into the gallery.
+    backdrop.set(withDelay(120, withTiming(0, { duration: 520 })));
+    exit.set(withDelay(EXIT_AFTER, withTiming(1, { duration: DONE_AFTER - EXIT_AFTER, easing: Easing.in(Easing.cubic) })));
+    at(DONE_AFTER, finish);
+  }, [at, zoom, open, shackle, burst, backdrop, exit, reveal, finish]);
 
+  useEffect(() => {
     if (reduceMotion) {
       backdrop.set(withDelay(START, withSequence(withTiming(1, { duration: 200 }), withDelay(600, withTiming(0, { duration: 300 })))));
       appear.set(withDelay(START, withTiming(1, { duration: 200 })));
@@ -144,63 +153,16 @@ export function UnlockReveal({ tripId, onOpen, onDone }: { tripId: string; onOpe
     angle.set(withDelay(SPIN_START, withTiming(720, { duration: SPIN_END - SPIN_START, easing: Easing.inOut(Easing.cubic) })));
     backdrop.set(withDelay(START, withTiming(1, { duration: 320 })));
 
-    // Then it waits for taps, wiggling now and then to invite them.
-    at(SPIN_END, () => {
-      ready.current = true;
-      wiggle.set(idleWiggle());
-      hint.set(withDelay(700, withTiming(1, { duration: 400 })));
-    });
-  }, [reduceMotion, at, backdrop, appear, float, angle, zoom, open, wiggle, hint, finish, reveal]);
-
-  const unlock = useCallback(() => {
-    if (opened.current) return;
-    ready.current = false;
-    hint.set(withTiming(0, { duration: 150 }));
-    wiggle.set(withTiming(0, { duration: 80 }));
-    zoom.set(withSpring(1.6, { damping: 9, stiffness: 180 }));
-    open.set(withTiming(1, { duration: 90 }));
-    shackle.set(withSequence(withTiming(1, { duration: 120 }), withSpring(0.75, { damping: 6, stiffness: 220 })));
-    burst.set(withTiming(1, { duration: 750, easing: Easing.out(Easing.quad) }));
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
-    at(90, () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined));
-    // The gallery replaces the locked page under the burst, and its photos ripple in.
-    at(60, reveal);
-    // Clear the blur so the ripple shows, and fly past into the gallery.
-    backdrop.set(withDelay(120, withTiming(0, { duration: 520 })));
-    exit.set(withDelay(EXIT_AFTER, withTiming(1, { duration: DONE_AFTER - EXIT_AFTER, easing: Easing.in(Easing.cubic) })));
-    at(DONE_AFTER, finish);
-  }, [at, hint, wiggle, zoom, open, shackle, burst, backdrop, exit, reveal, finish]);
-
-  // Each tap wiggles the lock; three quick ones open it.
-  const onTap = useCallback(() => {
-    if (!ready.current) return;
-    const now = Date.now();
-    const t = taps.current;
-    t.count = now - t.last <= TAP_GAP ? t.count + 1 : 1;
-    t.last = now;
-    if (t.count >= TAPS_TO_OPEN) {
-      unlock();
-      return;
-    }
-    Haptics.impactAsync(t.count === 1 ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
-    const k = t.count; // each tap a little stronger
-    wiggle.set(withSequence(
-      withTiming(-7 * k, { duration: 60 }),
-      withTiming(6 * k, { duration: 80 }),
-      withTiming(-3 * k, { duration: 70 }),
-      withTiming(0, { duration: 80 }),
-      idleWiggle(),
-    ));
-    pulse.set(withSequence(withTiming(1.08, { duration: 70 }), withSpring(1, { damping: 8, stiffness: 260 })));
-  }, [unlock, wiggle, pulse]);
+    // Then it snaps open on its own.
+    at(OPEN_AT, unlock);
+  }, [reduceMotion, at, backdrop, appear, float, angle, zoom, open, finish, reveal, unlock]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.value }));
   const lockStyle = useAnimatedStyle(() => ({
     opacity: appear.value * (1 - exit.value),
     transform: [
       { translateY: interpolate(appear.value, [0, 1], [60, 0]) + interpolate(float.value, [0, 1], [-6, 6]) * (1 - open.value) },
-      { scale: (zoom.value * pulse.value * (1 + exit.value * 5)) / HD },
-      { rotateZ: `${wiggle.value}deg` },
+      { scale: (zoom.value * (1 + exit.value * 5)) / HD },
     ],
   }));
   // Shared by every slice of the lock: fade from closed to open, shackle rising.
@@ -209,7 +171,6 @@ export function UnlockReveal({ tripId, onOpen, onDone }: { tripId: string; onOpe
     opacity: open.value,
     transform: [{ translateY: -shackle.value * 10 * HD }],
   }));
-  const hintStyle = useAnimatedStyle(() => ({ opacity: hint.value * (1 - exit.value) }));
   const glowStyle = useAnimatedStyle(() => ({
     opacity: interpolate(burst.value, [0, 0.15, 1], [0, 0.85, 0]),
     transform: [{ scale: interpolate(burst.value, [0, 1], [0.4, 3.2]) }],
@@ -220,14 +181,7 @@ export function UnlockReveal({ tripId, onOpen, onDone }: { tripId: string; onOpe
   }));
 
   return (
-    <Pressable
-      style={StyleSheet.absoluteFill}
-      onPress={onTap}
-      accessibilityRole="button"
-      accessibilityLabel="Unlock memories"
-      accessibilityHint="Tap three times to unlock"
-      accessibilityActions={[{ name: 'activate' }]}
-      onAccessibilityAction={unlock}>
+    <View style={StyleSheet.absoluteFill} accessibilityLabel="Unlocking memories">
       <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]} pointerEvents="none">
         <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.5)' }]} />
@@ -243,9 +197,8 @@ export function UnlockReveal({ tripId, onOpen, onDone }: { tripId: string; onOpe
             <LockLayer key={i} layer={i} angle={angle} closedStyle={closedStyle} openStyle={openStyle} />
           ))}
         </Animated.View>
-        <Animated.Text style={[styles.hint, hintStyle]}>Tap to unlock</Animated.Text>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -317,28 +270,7 @@ function mix(from: string, to: string, t: number) {
   return `rgb(${ch(16)}, ${ch(8)}, ${ch(0)})`;
 }
 
-/** A small shake every couple of seconds, forever (until replaced). */
-function idleWiggle() {
-  return withRepeat(
-    withSequence(
-      withDelay(1600, withTiming(-6, { duration: 70 })),
-      withTiming(5, { duration: 90 }),
-      withTiming(-3, { duration: 80 }),
-      withTiming(0, { duration: 90 }),
-    ),
-    -1,
-  );
-}
-
 const styles = StyleSheet.create({
-  hint: {
-    position: 'absolute',
-    top: '72%',
-    color: 'rgba(255,255,255,0.85)',
-    fontSize: 17,
-    fontWeight: '600',
-    letterSpacing: 0.3,
-  },
   center: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
   lock: { width: SIZE * HD * 1.3, height: SIZE * HD * 1.3 },
   symbol: { width: SIZE * HD * 1.3, height: SIZE * HD * 1.3 },
