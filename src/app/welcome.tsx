@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Alert, Image as RNImage, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { config } from '@/lib/config';
@@ -14,8 +14,7 @@ import { useLayout } from '@/ui/layout';
 import { Button, Txt } from '@/ui/primitives';
 import { radius, space, useTheme } from '@/ui/theme';
 import { withTap } from '@/ui/haptics';
-import { SAMPLE_TRIPS } from '@/ui/sample-trips';
-import { TripPoster } from '@/ui/trip-poster';
+import { EventCard, type EventId } from '@/ui/event-wall';
 
 export default function Welcome() {
   const c = useTheme();
@@ -39,7 +38,7 @@ export default function Welcome() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      {/* A wall of trip cards, running off the top and sides and fading into the page. */}
+      {/* A wall of sample event cards, running off the top and sides and fading into the page. */}
       <CardWall />
       <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
         <View style={{ flex: 1 }} />
@@ -120,17 +119,18 @@ export default function Welcome() {
   );
 }
 
-/** Three staggered columns of sample trip posters, bleeding off the edges, fading out at the bottom. */
+/** Three staggered columns of sample event cards, bleeding off the edges, fading out at the bottom. */
 function CardWall() {
   const c = useTheme();
   const { width, height } = useWindowDimensions();
   const gap = 10;
   const wallWidth = width * 1.18;
   const cardWidth = (wallWidth - gap * 2) / 3;
-  const columns = [
-    [0, 3, 6],
-    [1, 4, 7],
-    [2, 5, 8],
+  // A mix of events and places, like the empty home screen.
+  const columns: EventId[][] = [
+    ['wedding', 'kyoto', 'halloween-party', 'paris'],
+    ['reunion', 'festival', 'ski-weekend', 'camping'],
+    ['birthday', 'night-out', 'greece', 'banff'],
   ];
   const offsets = [-40, -110, -20];
   return (
@@ -138,22 +138,9 @@ function CardWall() {
       <View style={{ flexDirection: 'row', gap, width: wallWidth, marginLeft: -(wallWidth - width) / 2 }}>
         {columns.map((col, ci) => (
           <View key={ci} style={{ gap, marginTop: offsets[ci] }}>
-            {col.map((i) => {
-              const trip = SAMPLE_TRIPS[i];
-              return (
-                <View key={trip.name} style={[styles.card, { width: cardWidth }]}>
-                  <TripPoster
-                    name={trip.name}
-                    coverUrl={RNImage.resolveAssetSource(trip.photo)?.uri ?? null}
-                    coverKey={`sample-${trip.name}`}
-                    tone="dark"
-                    seed={trip.name}
-                    createdAt={new Date(2026, (i * 2) % 12, 1)}
-                    mini
-                  />
-                </View>
-              );
-            })}
+            {col.map((id) => (
+              <EventCard key={id} id={id} width={cardWidth} />
+            ))}
           </View>
         ))}
       </View>
@@ -180,8 +167,7 @@ function withAlpha(hex: string, alpha: number) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.4, textAlign: 'center' },
-  card: { borderRadius: 16, overflow: 'hidden' },
+  title: { fontSize: 30, lineHeight: 36, fontWeight: '700', letterSpacing: -0.4, textAlign: 'center' },
   google: { height: 52, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   googleLabel: { fontSize: 19, fontWeight: '600', letterSpacing: -0.3 },
 });

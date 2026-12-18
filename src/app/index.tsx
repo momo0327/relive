@@ -1,8 +1,6 @@
-import { Image } from 'expo-image';
 import { Link, Stack, useNavigation, useRouter } from 'expo-router';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { formatTripDates, plural } from '@/lib/format';
 import { syncTripNotifications } from '@/lib/notifications';
@@ -12,6 +10,7 @@ import { onTripListChange, takeTripListStale, withLocalCover } from '@/lib/trip-
 import { setTripPreview } from '@/lib/trip-preview';
 import type { TripSummary } from '@/lib/types';
 import { useLoad } from '@/lib/use-load';
+import { EventWall } from '@/ui/event-wall';
 import { useLayout } from '@/ui/layout';
 import { Button, Txt } from '@/ui/primitives';
 import { SkeletonCards } from '@/ui/skeleton';
@@ -252,54 +251,50 @@ const TripCard = memo(
 );
 
 /**
- * No trips yet: overlapping trip photos running off both edges of the screen,
- * then a short pitch and the two ways in (create, or join with a link).
+ * No events yet: the website's closing section, a gallery of sample event
+ * cards, "Ready to Relive?", and the two ways in (create, or join with a link).
  */
 function EmptyTrips({ contentWidth }: { contentWidth: number }) {
   const router = useRouter();
   const { width } = useLayout();
-  // Wider than the screen, so the outer cards are cropped by its edges.
-  const imageWidth = Math.min(width * 1.2, 680);
+  // The website's closing section: card gallery, "Ready to Relive?", one button.
+  const headline = Math.min(Math.max(width * 0.08, 40.8), 56.8);
+  const headlineSize = {
+    fontSize: headline,
+    lineHeight: headline,
+    letterSpacing: -0.063 * headline,
+  };
   return (
-    <Animated.View entering={FadeIn.duration(350)} style={{ gap: space.lg }}>
-      <Image
-        source={EMPTY_TRIPS_IMAGE}
-        style={{ width: imageWidth, height: imageWidth * (1005 / 1100), marginLeft: -(imageWidth - contentWidth) / 2 }}
-        contentFit="contain"
-        accessible={false}
-      />
-      {/* Quiet and centred: the photos are the visual, this is just the hint. */}
-      <View style={{ alignItems: 'center', gap: space.xs, paddingHorizontal: space.lg }}>
-        <Txt variant="headline" style={{ textAlign: 'center' }} accessibilityRole="header">
-          No events yet
-        </Txt>
-        <Txt variant="subhead" tone="secondary" style={{ textAlign: 'center' }}>
-          Invite friends, capture together, and see it all when the event ends.
-        </Txt>
+    <View style={{ alignItems: 'center', marginTop: space.xxl }}>
+      <EventWall contentWidth={contentWidth} />
+      {/* Two lines, the second in grey, like the website. */}
+      <View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel="Ready to Relive?"
+        style={{
+          marginTop: Math.min(Math.max(width * 0.11, 40), 64),
+          marginBottom: 24,
+        }}>
+        <Txt style={[styles.ctaHeadline, headlineSize]}>Ready to</Txt>
+        <Txt style={[styles.ctaHeadline, headlineSize, { color: '#727272' }]}>Relive?</Txt>
       </View>
-      <View style={{ alignItems: 'center', gap: space.md }}>
-        <Button
-          title="Create an event"
-          icon="plus"
-          onPress={() => router.push('/trips/new')}
-          style={{ minHeight: 44, paddingHorizontal: space.xl }}
-        />
-        <Txt
-          variant="footnote"
-          tone="secondary"
-          accessibilityRole="link"
-          onPress={() => router.push('/join-link')}
-          style={{ textDecorationLine: 'underline' }}>
-          Join with a link
-        </Txt>
-      </View>
-    </Animated.View>
+      <Button title="Create an event" icon="plus" onPress={() => router.push('/trips/new')} style={styles.ctaButton} />
+      <Txt
+        variant="footnote"
+        tone="secondary"
+        accessibilityRole="link"
+        onPress={() => router.push('/join-link')}
+        style={{ textDecorationLine: 'underline', marginTop: space.lg }}>
+        Join with a link
+      </Txt>
+    </View>
   );
 }
-
-const EMPTY_TRIPS_IMAGE = require('@/assets/images/empty-trips.png');
 
 const styles = StyleSheet.create({
   // Matches the poster's rounded corners so the zoom starts from the card shape.
   zoomSource: { borderRadius: radius.lg, overflow: 'hidden' },
+  ctaHeadline: { fontWeight: '500', textAlign: 'center' },
+  ctaButton: { height: 54, paddingLeft: 21, paddingRight: 24 },
 });

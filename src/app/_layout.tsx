@@ -1,15 +1,17 @@
+import { Anton_400Regular } from '@expo-google-fonts/anton';
 import { Poppins_500Medium } from '@expo-google-fonts/poppins';
 import { ProtestStrike_400Regular, useFonts } from '@expo-google-fonts/protest-strike';
 import * as Notifications from 'expo-notifications';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { applyStoredAppearance } from '@/lib/appearance';
 import { tripIdFromResponse } from '@/lib/notifications';
 import { SessionProvider, useSession } from '@/lib/session';
 import { UploadQueueProvider } from '@/lib/uploads';
+import { preloadEventCards } from '@/ui/event-wall';
 import { useTheme } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -41,16 +43,28 @@ function AppStack() {
   const { ready, signedIn, onboarded } = useSession();
   useNotificationNavigation(ready && signedIn && onboarded);
   const c = useTheme();
-  // Trip cards use Protest Strike (title) and Poppins Medium (date), both SIL OFL;
+  // Trip cards use Protest Strike (title) and Poppins Medium (date), the empty-screen
+  // sample cards use Anton; all SIL OFL;
   // a load failure falls back to the system font.
-  const [fontsLoaded, fontError] = useFonts({ ProtestStrike_400Regular, Poppins_500Medium });
+  const [fontsLoaded, fontError] = useFonts({ ProtestStrike_400Regular, Poppins_500Medium, Anton_400Regular });
   const fontsReady = fontsLoaded || !!fontError;
+  // Sample event covers (sign-in and empty home screen) decode behind the
+  // splash, so those cards never pop in. Capped so a slow decode can't hold it.
+  const [cardsReady, setCardsReady] = useState(false);
+  useEffect(() => {
+    const cap = setTimeout(() => setCardsReady(true), 1500);
+    preloadEventCards().finally(() => {
+      clearTimeout(cap);
+      setCardsReady(true);
+    });
+    return () => clearTimeout(cap);
+  }, []);
 
   useEffect(() => {
-    if (ready && fontsReady) SplashScreen.hideAsync();
-  }, [ready, fontsReady]);
+    if (ready && fontsReady && cardsReady) SplashScreen.hideAsync();
+  }, [ready, fontsReady, cardsReady]);
 
-  if (!ready || !fontsReady) return null;
+  if (!ready || !fontsReady || !cardsReady) return null;
 
   const base = c.scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {

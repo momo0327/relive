@@ -2,27 +2,26 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Image as RNImage, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { splitDuration } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { useA11yPrefs } from '@/ui/a11y';
+import { EventCard, type EventId } from '@/ui/event-wall';
 import { useLayout } from '@/ui/layout';
-import { Button, Icon, Row, Txt } from '@/ui/primitives';
-import { radius, space, useTheme } from '@/ui/theme';
-import { TripPoster } from '@/ui/trip-poster';
-import { useCountdown } from '@/ui/trip-visuals';
+import { Button, Row, Txt } from '@/ui/primitives';
+import { space, useTheme } from '@/ui/theme';
+import { SealedMockup } from '@/ui/sealed-mockup';
 
 /**
- * Onboarding shows the app itself: real trip cards, the sealed countdown, and
+ * Onboarding shows the app itself: event cards, a sealed event's countdown, and
  * a gallery that unblurs on the last page.
  */
 const PAGES = [
   {
     title: 'One camera roll for the whole event',
-    body: 'Everyone you invite adds photos and videos to the same trip.',
+    body: 'Everyone you invite adds photos and videos to the same event.',
   },
   {
     title: 'Sealed until it ends',
@@ -38,11 +37,10 @@ const PAGES = [
  * Photos bundled with the app (from Unsplash, free licence), so every page is
  * there instantly: no downloading and no loading placeholders.
  */
-const CARD_TRIPS = [
-  { name: 'Lisbon', photo: require('@/assets/images/onboarding/lisbon.jpg') },
-  { name: 'Bali', photo: require('@/assets/images/onboarding/bali.jpg') },
-  { name: 'Kyoto', photo: require('@/assets/images/onboarding/kyoto.jpg') },
-];
+/** Page 1's fanned cards: the same sample event covers as sign-in and the empty home screen. */
+const CARD_EVENTS: EventId[] = ['wedding', 'festival', 'halloween-party'];
+/** Thin white edge around page 1's cards, so the overlapping fan reads clearly. */
+const CARD_BORDER = 1.5;
 const GALLERY = [
   require('@/assets/images/onboarding/roadtrip.jpg'),
   require('@/assets/images/onboarding/santorini.jpg'),
@@ -134,7 +132,7 @@ export default function Onboarding() {
   );
 }
 
-/** Page 1: three trip posters fanned out, the outer ones cut by the screen edges. */
+/** Page 1: three event cards fanned out, the outer ones cut by the screen edges. */
 function CardsStage({ width }: { width: number }) {
   const cardWidth = width * 0.52;
   const spots = [
@@ -146,70 +144,28 @@ function CardsStage({ width }: { width: number }) {
   const order = [0, 2, 1];
   return (
     <View style={styles.center}>
-      {order.map((i) => {
-        const trip = CARD_TRIPS[i];
-        return (
-          <View
-            key={trip.name}
-            style={[
-              styles.card,
-              { width: cardWidth, transform: [{ translateX: spots[i].x }, { translateY: spots[i].y }, { rotate: spots[i].rotate }] },
-            ]}>
-            <TripPoster
-              name={trip.name}
-              coverUrl={RNImage.resolveAssetSource(trip.photo)?.uri ?? null}
-              coverKey={`onboarding-${trip.name}`}
-              tone="dark"
-              seed={trip.name}
-              createdAt={new Date(2026, 5 + i, 1)}
-              compact
-            />
+      {order.map((i) => (
+        <View
+          key={CARD_EVENTS[i]}
+          style={[
+            styles.card,
+            { width: cardWidth, transform: [{ translateX: spots[i].x }, { translateY: spots[i].y }, { rotate: spots[i].rotate }] },
+          ]}>
+          <View style={styles.cardBorder}>
+            <EventCard id={CARD_EVENTS[i]} width={cardWidth - CARD_BORDER * 2} />
           </View>
-        );
-      })}
+        </View>
+      ))}
     </View>
   );
 }
 
-/** Page 2: the locked trip's frosted card with a live countdown, over a blurred photo. */
+/** Page 2: a phone showing a sealed event, with a live countdown. */
 function SealedStage({ width }: { width: number }) {
-  const c = useTheme();
-  const [unlocksAt] = useState(() => new Date(Date.now() + ((3 * 24 + 5) * 60 + 41) * 60 * 1000));
-  const parts = splitDuration(useCountdown(unlocksAt));
-  const dark = c.scheme === 'dark';
-  const frost = dark ? 'rgba(28,28,30,0.72)' : 'rgba(255,255,255,0.75)';
-  const inset = dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)';
-  const panelWidth = Math.min(width - space.xl * 2, 360);
+  const [height, setHeight] = useState(0);
   return (
-    <View style={styles.center}>
-      <View style={[styles.sealedPhoto, { width: width - space.lg * 2 }]}>
-        <Image source={GALLERY[1]} blurRadius={22} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
-        <View style={[styles.panel, { width: panelWidth, backgroundColor: frost }]}>
-          <View style={[styles.lockBadge, { backgroundColor: inset }]}>
-            <Icon name="lock.fill" size={24} color={c.text} />
-          </View>
-          <Txt variant="headline">Memories locked</Txt>
-          <Row gap={space.xs} style={{ alignSelf: 'stretch' }}>
-            {(
-              [
-                [parts.days, 'Days'],
-                [parts.hours, 'Hours'],
-                [parts.minutes, 'Minutes'],
-                [parts.seconds, 'Seconds'],
-              ] as const
-            ).map(([value, unit]) => (
-              <View key={unit} style={[styles.countBox, { backgroundColor: inset }]}>
-                <Txt variant="title2" style={{ fontVariant: ['tabular-nums'], fontWeight: '700' }}>
-                  {value}
-                </Txt>
-                <Txt variant="caption" tone="secondary">
-                  {unit}
-                </Txt>
-              </View>
-            ))}
-          </Row>
-        </View>
-      </View>
+    <View style={styles.center} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+      {height > 0 ? <SealedMockup width={width} height={height - space.lg} /> : null}
     </View>
   );
 }
@@ -269,25 +225,25 @@ const styles = StyleSheet.create({
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 90 },
   stage: { flex: 1, overflow: 'hidden', justifyContent: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  // Same card as sign-in and the empty home screen; a soft shadow separates the fan.
   card: {
     position: 'absolute',
-    borderRadius: 22,
-    overflow: 'hidden',
-    borderWidth: 5,
-    borderColor: '#FFFFFF',
+    borderRadius: 11 + CARD_BORDER,
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
   },
+  // The card's own 11pt corners sit inside the border, so the outer radius adds its width.
+  cardBorder: { borderWidth: CARD_BORDER, borderColor: '#FFFFFF', borderRadius: 11 + CARD_BORDER, overflow: 'hidden', backgroundColor: '#FFFFFF' },
   copy: { gap: space.sm, paddingHorizontal: space.md, paddingTop: space.lg, paddingBottom: space.sm },
   title: {
     fontSize: 30,
     lineHeight: 36,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: -0.4,
     textAlign: 'center',
   },
-  sealedPhoto: { aspectRatio: 0.92, borderRadius: 28, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  panel: { borderRadius: radius.xl, padding: space.lg, gap: space.md, alignItems: 'center' },
-  lockBadge: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  countBox: { flex: 1, alignItems: 'center', paddingVertical: space.sm, borderRadius: radius.md },
   grid: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', paddingTop: space.md },
   tile: { borderRadius: 18, overflow: 'hidden' },
 });
