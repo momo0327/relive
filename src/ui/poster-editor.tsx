@@ -51,9 +51,9 @@ export function PosterEditor({
   return (
     <View style={{ gap: space.xl }}>
       <View style={{ alignItems: 'center', gap: space.md }}>
-        <View accessible accessibilityLabel={`Poster preview: ${name.trim() || 'your trip'}`} style={styles.shadow}>
+        <View accessible accessibilityLabel={`Poster preview: ${name.trim() || 'your event'}`} style={styles.shadow}>
           <TripPoster
-            name={name.trim() || 'Your trip'}
+            name={name.trim() || 'Your event'}
             coverUrl={cover?.uri ?? null}
             coverKey={cover?.uri ?? null}
             tone={cover?.tone ?? 'dark'}
@@ -75,13 +75,13 @@ export function PosterEditor({
           ) : null}
         </Row>
         <Txt variant="footnote" tone="tertiary" style={{ textAlign: 'center' }}>
-          This is how the trip appears on everyone’s home screen. The cover isn’t one of the hidden memories.
+          This is how the event appears on everyone’s home screen. The cover isn’t one of the hidden memories.
         </Txt>
       </View>
 
       <View style={{ gap: space.sm }}>
         <Txt variant="footnote" tone="secondary" nativeID="trip-name-label">
-          TRIP NAME
+          EVENT NAME
         </Txt>
         <TextInput
           value={name}

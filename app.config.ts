@@ -8,10 +8,10 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 const bundleIdentifier = process.env.IOS_BUNDLE_ID ?? 'com.momo0327.relive';
 const inviteHost = (process.env.EXPO_PUBLIC_INVITE_BASE_URL ?? '').replace(/^https:\/\//, '').replace(/\/.*$/, '');
 
-const cameraText = 'Relive uses the camera to capture photos and videos for your trip. They stay sealed until the trip ends.';
-const micText = 'Relive uses the microphone to record sound with the videos you capture for your trip.';
-const photosText = 'Relive opens the photos and videos you choose so you can add them to a trip.';
-const savePhotosText = 'Relive saves revealed trip memories to your photo library when you tap Save.';
+const cameraText = 'Relive uses the camera to capture photos and videos for your event. They stay sealed until the event ends.';
+const micText = 'Relive uses the microphone to record sound with the videos you capture for your event.';
+const photosText = 'Relive opens the photos and videos you choose so you can add them to an event.';
+const savePhotosText = 'Relive saves revealed event memories to your photo library when you tap Save.';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,

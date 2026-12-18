@@ -90,7 +90,7 @@ function SkeletonGroup({ label = 'Loading', style, children }: { label?: string;
 /** Poster-shaped cards, as on the home page. */
 export function SkeletonCards({ count = 2, width }: { count?: number; width: number }) {
   return (
-    <SkeletonGroup label="Loading trips" style={{ gap: space.lg }}>
+    <SkeletonGroup label="Loading events" style={{ gap: space.lg }}>
       {Array.from({ length: count }, (_, i) => (
         <Skeleton key={i} width={width} height={width * 1.25} rounded={radius.lg} order={i * 3} />
       ))}

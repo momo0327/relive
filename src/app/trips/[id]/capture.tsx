@@ -227,8 +227,8 @@ export default function Capture() {
             Camera access
           </Txt>
           <Txt variant="body" style={{ color: 'rgba(255,255,255,0.75)', textAlign: 'center' }}>
-            Relive uses the camera to capture memories for this trip. Photos and videos go straight into the sealed trip. Nothing
-            is shown until the trip ends.
+            Relive uses the camera to capture memories for this event. Photos and videos go straight into the sealed event. Nothing
+            is shown until the event ends.
           </Txt>
           {cameraPermission.canAskAgain ? (
             <Button title="Allow camera" onPress={requestCamera} />

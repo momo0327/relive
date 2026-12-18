@@ -294,11 +294,11 @@ export function GalleryView({ trip, onStuckChange }: { trip: TripDetail; onStuck
                 <MessageState
                   icon="photo.on.rectangle.angled"
                   title={
-                    counts.all === 0 ? 'No memories in this trip' : filter === 'liked' ? 'No favourites yet' : 'Nothing here'
+                    counts.all === 0 ? 'No memories in this event' : filter === 'liked' ? 'No favourites yet' : 'Nothing here'
                   }
                   message={
                     counts.all === 0
-                      ? 'Nobody added photos or videos before the trip ended.'
+                      ? 'Nobody added photos or videos before the event ended.'
                       : filter === 'liked'
                         ? 'Tap the heart on a photo or video to add it here.'
                         : 'Try another filter.'
@@ -457,7 +457,7 @@ function RecapCard({ total, onPress }: { total: number; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Watch trip recap"
+      accessibilityLabel="Watch event recap"
       onPress={() => {
         haptic.tap();
         onPress();
@@ -465,7 +465,7 @@ function RecapCard({ total, onPress }: { total: number; onPress: () => void }) {
       style={({ pressed }) => [styles.recap, { backgroundColor: c.surface, opacity: pressed ? 0.8 : 1 }]}>
       <Icon name="play.circle.fill" size={40} color={c.text} />
       <View style={{ flex: 1 }}>
-        <Txt variant="headline">Trip recap</Txt>
+        <Txt variant="headline">Event recap</Txt>
         <Txt variant="footnote" tone="secondary" numberOfLines={1}>
           {plural(total, 'memory', 'memories')}
         </Txt>

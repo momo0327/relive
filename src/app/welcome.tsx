@@ -54,19 +54,19 @@ export default function Welcome() {
                 Live now, relive later.
               </Txt>
               <Txt variant="body" tone="secondary" style={{ textAlign: 'center' }}>
-                A shared camera roll for your trips. Everything stays sealed until the trip ends.
+                A shared camera roll for your events. Everything stays sealed until the event ends.
               </Txt>
             </View>
 
             <View style={{ gap: space.lg }}>
               {pendingInvite ? (
                 <Txt variant="callout" tone="accent" style={{ textAlign: 'center' }}>
-                  Sign in to join the trip you were invited to.
+                  Sign in to join the event you were invited to.
                 </Txt>
               ) : null}
               {!config.hasBackend ? (
                 <Txt variant="footnote" tone="secondary" style={{ textAlign: 'center' }}>
-                  Sign-in isn’t configured in this build. You can explore with sample trips.
+                  Sign-in isn’t configured in this build. You can explore with sample events.
                 </Txt>
               ) : null}
 
@@ -98,7 +98,7 @@ export default function Welcome() {
                 </Pressable>
               ) : null}
               {!config.hasBackend ? (
-                <Button title="Explore with sample trips" onPress={startPreview} />
+                <Button title="Explore with sample events" onPress={startPreview} />
               ) : null}
 
               <Txt variant="caption" tone="tertiary" style={{ textAlign: 'center' }}>

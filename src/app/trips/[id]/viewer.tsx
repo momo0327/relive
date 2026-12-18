@@ -296,7 +296,7 @@ export default function Viewer() {
         onPress: () =>
           Alert.alert(
             `Block ${current.uploaderName}?`,
-            'You won’t see their photos or videos in any trip. You can unblock them from Trip Options.',
+            'You won’t see their photos or videos in any event. You can unblock them from Event Options.',
             [
               { text: 'Cancel', style: 'cancel' },
               {
@@ -320,10 +320,10 @@ export default function Viewer() {
       return;
     }
     actions.push({
-      text: current.isMine ? 'Delete' : 'Remove from trip',
+      text: current.isMine ? 'Delete' : 'Remove from event',
       destructive: true,
       onPress: () =>
-        Alert.alert('Delete this memory?', 'It will be removed for everyone in the trip. This can’t be undone.', [
+        Alert.alert('Delete this memory?', 'It will be removed for everyone in the event. This can’t be undone.', [
           { text: 'Cancel', style: 'cancel' },
           {
             text: 'Delete',
@@ -333,7 +333,7 @@ export default function Viewer() {
                 await backend.deleteMedia(current.id);
                 removeCurrent();
               } catch (error) {
-                Alert.alert('Couldn’t delete', friendlyError(error, 'Only the uploader or the trip organizer can delete this.'));
+                Alert.alert('Couldn’t delete', friendlyError(error, 'Only the uploader or the event organizer can delete this.'));
               }
             },
           },

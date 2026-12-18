@@ -101,7 +101,7 @@ export default function TripScreen() {
   // home, as a native header button like the options button.
   const backHome = !isBottom ? null : (
     <Stack.Toolbar placement="left">
-      <Stack.Toolbar.Button icon="chevron.left" accessibilityLabel="Back to trips" onPress={withTap(() => router.replace('/'))} />
+      <Stack.Toolbar.Button icon="chevron.left" accessibilityLabel="Back to events" onPress={withTap(() => router.replace('/'))} />
     </Stack.Toolbar>
   );
 
@@ -110,7 +110,7 @@ export default function TripScreen() {
       <>
         {header}
         {backHome}
-        {error ? <ErrorState message={error} onRetry={reload} /> : <LoadingState label="Loading trip" />}
+        {error ? <ErrorState message={error} onRetry={reload} /> : <LoadingState label="Loading event" />}
       </>
     );
   }
@@ -123,7 +123,7 @@ export default function TripScreen() {
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button
           icon="ellipsis"
-          accessibilityLabel="Trip options"
+          accessibilityLabel="Event options"
           onPress={withTap(() => router.push(`/trips/${id}/options`))}
         />
       </Stack.Toolbar>

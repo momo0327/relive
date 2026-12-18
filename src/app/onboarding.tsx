@@ -21,7 +21,7 @@ import { useCountdown } from '@/ui/trip-visuals';
  */
 const PAGES = [
   {
-    title: 'One camera roll for the whole trip',
+    title: 'One camera roll for the whole event',
     body: 'Everyone you invite adds photos and videos to the same trip.',
   },
   {
@@ -30,7 +30,7 @@ const PAGES = [
   },
   {
     title: 'Then it all unlocks at once',
-    body: 'Relive the trip together in one shared gallery.',
+    body: 'Relive the event together in one shared gallery.',
   },
 ];
 

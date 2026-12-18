@@ -129,7 +129,7 @@ export default function EditProfile() {
           style={[styles.input, { color: c.text, backgroundColor: c.surface }]}
         />
         <Txt variant="footnote" tone="tertiary">
-          Shown to people in your trips. Your email is never shown to other members.
+          Shown to people in your events. Your email is never shown to other members.
         </Txt>
       </View>
     </SheetLayout>

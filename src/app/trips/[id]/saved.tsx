@@ -29,7 +29,7 @@ export default function Saved() {
           {n === 1 ? 'Memory saved.' : `${n} memories saved.`}
         </Txt>
         <Txt variant="body" tone="secondary" style={{ textAlign: 'center' }}>
-          {n === 1 ? 'See it when your trip ends.' : 'See them when your trip ends.'}
+          {n === 1 ? 'See it when your event ends.' : 'See them when your event ends.'}
         </Txt>
       </View>
       <Button title="Done" onPress={() => router.back()} style={{ width: readableWidth }} />

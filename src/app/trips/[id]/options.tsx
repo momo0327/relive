@@ -57,7 +57,7 @@ export default function TripOptions() {
           }
           Alert.alert(
             `Block ${member.displayName}?`,
-            'You won’t see their photos or videos in any trip you share. They aren’t notified.',
+            'You won’t see their photos or videos in any event you share. They aren’t notified.',
             [
               { text: 'Cancel', style: 'cancel' },
               { text: 'Block', style: 'destructive', onPress: () => attempt(() => backend.setBlocked(member.userId, true), 'Couldn’t block').then(reload) },
@@ -77,12 +77,12 @@ export default function TripOptions() {
     ];
     if (trip?.isOwner) {
       actions.push({
-        text: 'Remove from trip',
+        text: 'Remove from event',
         destructive: true,
         onPress: () =>
           Alert.alert(
             `Remove ${member.displayName}?`,
-            'They lose access to this trip, everything they added to it is permanently deleted, and they can’t rejoin.',
+            'They lose access to this event, everything they added to it is permanently deleted, and they can’t rejoin.',
             [
               { text: 'Cancel', style: 'cancel' },
               { text: 'Remove', style: 'destructive', onPress: () => attempt(() => backend.removeMember(id, member.userId), 'Couldn’t remove').then(reload) },
@@ -97,15 +97,15 @@ export default function TripOptions() {
     const ownerNote = trip?.isOwner
       ? trip.members.length > 1
         ? ' You’re the organizer, so another member will take over.'
-        : ' You’re the only member, so the trip will be deleted.'
+        : ' You’re the only member, so the event will be deleted.'
       : '';
     Alert.alert(
-      'Leave this trip?',
+      'Leave this event?',
       `Everything you added to “${trip?.name}” will be permanently deleted, and you’ll lose access to the shared gallery.${ownerNote}`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Leave trip',
+          text: 'Leave event',
           style: 'destructive',
           onPress: () => {
             // Gone from the list at once; if the server refuses, it comes back.
@@ -115,7 +115,7 @@ export default function TripOptions() {
               .leaveTrip(id)
               .then(() => cacheInvite(id, null))
               .catch((e) => {
-                Alert.alert('Couldn’t leave trip', friendlyError(e));
+                Alert.alert('Couldn’t leave event', friendlyError(e));
                 refreshTripList();
               });
           },
@@ -125,10 +125,10 @@ export default function TripOptions() {
   }
 
   function deleteTrip() {
-    Alert.alert('Delete this trip for everyone?', 'All members lose access and every photo and video is permanently deleted. This can’t be undone.', [
+    Alert.alert('Delete this event for everyone?', 'All members lose access and every photo and video is permanently deleted. This can’t be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Delete trip',
+        text: 'Delete event',
         style: 'destructive',
         onPress: () => {
           // Gone from the list at once; if the server refuses, it comes back.
@@ -138,7 +138,7 @@ export default function TripOptions() {
             .deleteTrip(id)
             .then(() => cacheInvite(id, null))
             .catch((e) => {
-              Alert.alert('Couldn’t delete trip', friendlyError(e));
+              Alert.alert('Couldn’t delete event', friendlyError(e));
               refreshTripList();
             });
         },
@@ -150,9 +150,9 @@ export default function TripOptions() {
     <SheetLayout
       bottom={
         <SettingsCard>
-          <SettingsRow icon="rectangle.portrait.and.arrow.right" label="Leave trip" destructive last={!trip.isOwner} onPress={leave} />
+          <SettingsRow icon="rectangle.portrait.and.arrow.right" label="Leave event" destructive last={!trip.isOwner} onPress={leave} />
           {trip.isOwner ? (
-            <SettingsRow icon="trash" label="Delete trip for everyone" destructive chevron last onPress={deleteTrip} />
+            <SettingsRow icon="trash" label="Delete event for everyone" destructive chevron last onPress={deleteTrip} />
           ) : null}
         </SettingsCard>
       }>

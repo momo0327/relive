@@ -69,7 +69,7 @@ export async function syncTripNotifications(trips: TripSummary[]) {
       identifier: `reveal-${trip.id}`,
       content: {
         title: `${trip.name} is unlocked ✨`,
-        body: 'Every memory from the trip is ready. See what everyone captured.',
+        body: 'Every memory from the event is ready. See what everyone captured.',
         data: { tripId: trip.id },
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: trip.unlocksAt },
@@ -88,7 +88,7 @@ export async function syncTripNotifications(trips: TripSummary[]) {
         identifier: `daily-${trip.id}-${dayNumber}`,
         content: {
           title: trip.name,
-          body: `Day ${dayNumber}. Capture something today 📸 It stays hidden until the trip ends.`,
+          body: `Day ${dayNumber}. Capture something today 📸 It stays hidden until the event ends.`,
           data: { tripId: trip.id },
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when },

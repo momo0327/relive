@@ -90,7 +90,7 @@ function AppStack() {
             // No slide-in when it replaces the welcome screen after signing in.
             options={{ title: 'Memories', headerTitle: '', headerTransparent: true, animation: 'none' }}
           />
-          <Stack.Screen name="join-link" options={{ ...sheet, title: 'Join a Trip', sheetAllowedDetents: [0.55, 1] }} />
+          <Stack.Screen name="join-link" options={{ ...sheet, title: 'Join an Event', sheetAllowedDetents: [0.55, 1] }} />
           {/* Fades in full screen, as its own focused flow. */}
           <Stack.Screen
             name="trips/new"
@@ -111,9 +111,9 @@ function AppStack() {
           />
           <Stack.Screen name="trips/[id]/invite" options={{ ...sheet, headerShown: false, sheetAllowedDetents: 'fitToContents' }} />
           {/* A full page, pushed from the trip (Trip Options closes first). */}
-          <Stack.Screen name="trips/[id]/edit" options={{ title: 'Edit Trip' }} />
-          <Stack.Screen name="trips/[id]/dates" options={{ ...sheet, title: 'Trip Dates', sheetAllowedDetents: [1] }} />
-          <Stack.Screen name="trips/[id]/options" options={{ ...sheet, title: 'Trip Options', sheetAllowedDetents: [0.7, 1] }} />
+          <Stack.Screen name="trips/[id]/edit" options={{ title: 'Edit Event' }} />
+          <Stack.Screen name="trips/[id]/dates" options={{ ...sheet, title: 'Event Dates', sheetAllowedDetents: [1] }} />
+          <Stack.Screen name="trips/[id]/options" options={{ ...sheet, title: 'Event Options', sheetAllowedDetents: [0.7, 1] }} />
           <Stack.Screen name="trips/[id]/saved" options={{ ...sheet, headerShown: false, sheetAllowedDetents: 'fitToContents' }} />
           <Stack.Screen name="trips/[id]/capture" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }} />
           <Stack.Screen
@@ -135,7 +135,7 @@ function AppStack() {
           <Stack.Screen name="profile" options={{ ...sheet, title: 'Edit Profile', sheetAllowedDetents: [1] }} />
         </Stack.Protected>
 
-        <Stack.Screen name="join/[token]" options={{ title: 'Join Trip' }} />
+        <Stack.Screen name="join/[token]" options={{ title: 'Join Event' }} />
         <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
         <Stack.Screen name="dev-preview" options={{ headerShown: false }} />
       </Stack>

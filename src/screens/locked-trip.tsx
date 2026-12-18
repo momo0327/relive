@@ -74,7 +74,7 @@ export function LockedTripView({
                 Memories locked
               </Txt>
               <Txt variant="callout" tone="secondary" style={{ textAlign: 'center' }}>
-                All photos and videos will be revealed after the trip ends, on {formatRevealMoment(trip.unlocksAt)}.
+                All photos and videos will be revealed after the event ends, on {formatRevealMoment(trip.unlocksAt)}.
               </Txt>
             </View>
             <CountdownBoxes unlocksAt={trip.unlocksAt} onElapsed={onCountdownElapsed} />

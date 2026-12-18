@@ -111,7 +111,7 @@ export default function MyTrips() {
           separateBackground
           variant="prominent"
           tintColor={c.surface}
-          accessibilityLabel="Join a trip with a link"
+          accessibilityLabel="Join an event with a link"
           onPress={withTap(() => router.push('/join-link'))}
         />
         <Stack.Toolbar.Button
@@ -119,7 +119,7 @@ export default function MyTrips() {
           separateBackground
           variant="prominent"
           tintColor={c.surface}
-          accessibilityLabel="New trip"
+          accessibilityLabel="New event"
           onPress={withTap(() => router.push('/trips/new'))}
         />
       </Stack.Toolbar>
@@ -271,15 +271,15 @@ function EmptyTrips({ contentWidth }: { contentWidth: number }) {
       {/* Quiet and centred: the photos are the visual, this is just the hint. */}
       <View style={{ alignItems: 'center', gap: space.xs, paddingHorizontal: space.lg }}>
         <Txt variant="headline" style={{ textAlign: 'center' }} accessibilityRole="header">
-          No trips yet
+          No events yet
         </Txt>
         <Txt variant="subhead" tone="secondary" style={{ textAlign: 'center' }}>
-          Invite friends, capture together, and see it all when the trip ends.
+          Invite friends, capture together, and see it all when the event ends.
         </Txt>
       </View>
       <View style={{ alignItems: 'center', gap: space.md }}>
         <Button
-          title="Create a trip"
+          title="Create an event"
           icon="plus"
           onPress={() => router.push('/trips/new')}
           style={{ minHeight: 44, paddingHorizontal: space.xl }}

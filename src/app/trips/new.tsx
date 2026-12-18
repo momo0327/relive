@@ -45,7 +45,7 @@ import { Button, Icon, Txt } from "@/ui/primitives";
 import { radius, space, useTheme } from "@/ui/theme";
 
 const NAME_MAX = 40;
-const STEPS = ["Name your trip", "Trip dates", "Cover", "Preview"] as const;
+const STEPS = ["Name your event", "Event dates", "Cover", "Preview"] as const;
 
 /** Full-screen, three-step trip creation: name → dates → cover. */
 export default function NewTrip() {
@@ -120,7 +120,7 @@ export default function NewTrip() {
       router.dismissTo(`/trips/${id}`);
       router.push(`/trips/${id}/invite`);
     } catch (error) {
-      Alert.alert("Couldn’t create trip", friendlyError(error));
+      Alert.alert("Couldn’t create event", friendlyError(error));
       setSaving(false);
     }
   }
@@ -132,7 +132,7 @@ export default function NewTrip() {
       await backend.updateTrip(id, { coverUri });
       // The server has the cover now: refresh the list to pick it up.
       refreshTripList();
-    })().catch(() => undefined); // the trip exists either way; it keeps its local cover for now
+    })().catch(() => undefined); // the event exists either way; it keeps its local cover for now
   }
 
   const previewUri = coverPreviewUri(cover);
@@ -225,7 +225,7 @@ export default function NewTrip() {
               variant="title"
               style={{ textAlign: "center", fontWeight: "700" }}
             >
-              Give your trip a name
+              Give your event a name
             </Txt>
             <View style={[styles.field, { backgroundColor: c.surface }]}>
               <TextInput
@@ -238,7 +238,7 @@ export default function NewTrip() {
                 placeholderTextColor={c.textTertiary}
                 returnKeyType="next"
                 onSubmitEditing={() => name.trim() && goTo(1)}
-                accessibilityLabel="Trip name"
+                accessibilityLabel="Event name"
                 style={[styles.input, { color: c.text }]}
               />
               <Txt

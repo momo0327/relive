@@ -41,7 +41,7 @@ export default function Invite() {
 
   if (!data) return error ? <ErrorState message={error} onRetry={reload} /> : <LoadingState label="Creating invite link" />;
   const { trip, link } = data;
-  const message = `Join “${trip.name}” on Relive. Everything we capture stays hidden until the trip ends. ${link}`;
+  const message = `Join “${trip.name}” on Relive. Everything we capture stays hidden until the event ends. ${link}`;
   const displayLink = link.replace(/^[a-z]+:\/\//, '');
 
   async function copy() {
@@ -52,7 +52,7 @@ export default function Invite() {
   }
 
   function makeNewLink() {
-    Alert.alert('Make a new link?', 'Every link shared so far stops working. People already in the trip stay in it.', [
+    Alert.alert('Make a new link?', 'Every link shared so far stops working. People already in the event stay in it.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Make new link',

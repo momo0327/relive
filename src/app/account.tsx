@@ -35,7 +35,7 @@ export default function Settings() {
     setReminders(on);
     if (!on || mode !== 'live') return;
     if (!(await ensureNotificationPermission())) {
-      Alert.alert('Notifications are off', 'Allow notifications for Relive in iOS Settings to get trip reminders.', [
+      Alert.alert('Notifications are off', 'Allow notifications for Relive in iOS Settings to get event reminders.', [
         { text: 'Not now', style: 'cancel' },
         { text: 'Open Settings', onPress: () => Linking.openSettings() },
       ]);
@@ -84,7 +84,7 @@ export default function Settings() {
   function confirmSignOut() {
     if (preview) return signOut();
     const warning = pending
-      ? `${pending} memories haven’t finished uploading. Signing out removes them from this device and they won’t be added to the trip.`
+      ? `${pending} memories haven’t finished uploading. Signing out removes them from this device and they won’t be added to the event.`
       : 'You can sign back in any time.';
     Alert.alert('Sign out?', warning, [
       { text: 'Cancel', style: 'cancel' },
@@ -102,7 +102,7 @@ export default function Settings() {
   function confirmDelete() {
     Alert.alert(
       'Delete your account?',
-      'This permanently deletes your account and every photo and video you’ve added to any trip, and removes you from all trips. Trips you organize pass to the longest-standing member, or are deleted if you’re the only one. This can’t be undone.' +
+      'This permanently deletes your account and every photo and video you’ve added to any event, and removes you from all events. Events you organize pass to the longest-standing member, or are deleted if you’re the only one. This can’t be undone.' +
         (provider === 'apple' ? '\n\nYou’ll confirm with Apple so we can also disconnect Sign in with Apple.' : ''),
       [
         { text: 'Cancel', style: 'cancel' },
@@ -181,14 +181,14 @@ export default function Settings() {
               accessibilityLabel="Dark mode"
             />
           </SettingsRow>
-          <SettingsRow icon="bell" label="Trip reminders">
+          <SettingsRow icon="bell" label="Event reminders">
             <Switch
               value={reminders}
               onValueChange={(on) => {
                 haptic.select();
                 toggleReminders(on);
               }}
-              accessibilityLabel="Trip reminders"
+              accessibilityLabel="Event reminders"
             />
           </SettingsRow>
           <SettingsRow

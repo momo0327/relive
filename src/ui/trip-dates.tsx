@@ -23,9 +23,9 @@ export function tripDateInfo(start: Date, end: Date) {
   const days = Math.round((unlocksAt.getTime() - start.getTime()) / DAY);
   const problem =
     end < start
-      ? 'The trip can’t end before it starts.'
+      ? 'The event can’t end before it starts.'
       : days > MAX_TRIP_DAYS
-        ? `Trips can last up to ${MAX_TRIP_DAYS} days.`
+        ? `Events can last up to ${MAX_TRIP_DAYS} days.`
         : null;
   return { unlocksAt, days, problem };
 }

@@ -46,7 +46,7 @@ export function CaptureBar({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Camera"
-        accessibilityHint="Take photos and videos for this trip"
+        accessibilityHint="Take photos and videos for this event"
         onPress={() => {
           haptic.impact();
           onCamera();

@@ -44,10 +44,10 @@ function describe(error: unknown): { message: string; permanent: boolean } {
   const code = errorCode(error);
   const raw = error instanceof Error ? error.message : '';
   if (code === 'upload_window_closed') {
-    return { message: 'The trip ended before this finished uploading, so it can’t be added.', permanent: true };
+    return { message: 'The event ended before this finished uploading, so it can’t be added.', permanent: true };
   }
   if (code === 'not_found' || code === 'forbidden') {
-    return { message: 'You’re no longer a member of this trip.', permanent: true };
+    return { message: 'You’re no longer a member of this event.', permanent: true };
   }
   if (code && PERMANENT.has(code)) return { message: 'This file can’t be uploaded.', permanent: true };
   if (raw === 'local_file_missing') {

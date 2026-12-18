@@ -41,12 +41,12 @@ export default function EditTrip() {
         setName(t.name);
       })
       .catch((e) => {
-        Alert.alert('Couldn’t load trip', friendlyError(e));
+        Alert.alert('Couldn’t load event', friendlyError(e));
         router.back();
       });
   }, [backend, id, router]);
 
-  if (!trip) return <LoadingState label="Loading trip" />;
+  if (!trip) return <LoadingState label="Loading event" />;
 
   const trimmed = name.trim();
   const changed = trimmed !== trip.name || cover !== null;
@@ -76,9 +76,9 @@ export default function EditTrip() {
     <SheetLayout footer={<Button title="Save" onPress={save} loading={saving} disabled={!trimmed || !changed} />}>
       {/* The card as everyone will see it on their home screen. */}
       <View style={{ alignItems: 'center' }}>
-        <View accessible accessibilityLabel={`Card preview: ${trimmed || 'your trip'}`} style={styles.shadow}>
+        <View accessible accessibilityLabel={`Card preview: ${trimmed || 'your event'}`} style={styles.shadow}>
           <TripPoster
-            name={trimmed || 'Your trip'}
+            name={trimmed || 'Your event'}
             coverUrl={previewUri}
             coverKey={cover ? previewUri : trip.coverKey}
             tone={previewTone}

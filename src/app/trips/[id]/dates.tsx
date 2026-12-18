@@ -33,12 +33,12 @@ export default function TripDates() {
         setEnd(startOfDay(new Date(t.unlocksAt.getTime() - 1)));
       })
       .catch((e) => {
-        Alert.alert('Couldn’t load trip', friendlyError(e));
+        Alert.alert('Couldn’t load event', friendlyError(e));
         router.back();
       });
   }, [backend, id, router]);
 
-  if (!trip) return <LoadingState label="Loading trip" />;
+  if (!trip) return <LoadingState label="Loading event" />;
 
   const lastDay = startOfDay(new Date(trip.unlocksAt.getTime() - 1));
   const { unlocksAt, problem } = tripDateInfo(start, end);

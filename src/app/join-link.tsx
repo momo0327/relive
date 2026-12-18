@@ -34,7 +34,7 @@ export default function JoinWithLink() {
           Join with a link
         </Txt>
         <Txt variant="callout" tone="secondary">
-          Paste the invite link a friend sent you. You’ll see the trip before you join.
+          Paste the invite link a friend sent you. You’ll see the event before you join.
         </Txt>
       </View>
 

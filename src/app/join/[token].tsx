@@ -44,7 +44,7 @@ export default function JoinTrip() {
   if (deferred) return <Redirect href={signedIn ? '/onboarding' : '/welcome'} />;
 
   if (!token) {
-    return <MessageState icon="link.badge.plus" title="This link doesn’t look right" message="Ask your friend to send the invite again." action={{ title: 'Go to my trips', onPress: () => router.replace('/') }} />;
+    return <MessageState icon="link.badge.plus" title="This link doesn’t look right" message="Ask your friend to send the invite again." action={{ title: 'Go to my events', onPress: () => router.replace('/') }} />;
   }
 
   if (mode === 'preview') {
@@ -52,26 +52,26 @@ export default function JoinTrip() {
       <MessageState
         icon="person.crop.circle.badge.plus"
         title="Sign in to join"
-        message="You’re exploring the preview. Sign in with a real account to join this trip."
+        message="You’re exploring the preview. Sign in with a real account to join this event."
         action={{ title: 'Exit preview', onPress: async () => { setPendingInvite(token); await signOut(); } }}
       />
     );
   }
 
-  if (error) return <MessageState icon="exclamationmark.triangle" title="Couldn’t open invite" message={error} action={{ title: 'Go to my trips', onPress: () => router.replace('/') }} />;
+  if (error) return <MessageState icon="exclamationmark.triangle" title="Couldn’t open invite" message={error} action={{ title: 'Go to my events', onPress: () => router.replace('/') }} />;
   if (preview === undefined) return <LoadingState label="Checking invite" />;
   if (preview === null) {
     return (
       <MessageState
         icon="link"
         title="This invite isn’t valid"
-        message="It may have expired, been reset by the organizer, or the trip has already ended."
-        action={{ title: 'Go to my trips', onPress: () => router.replace('/') }}
+        message="It may have expired, been reset by the organizer, or the event has already ended."
+        action={{ title: 'Go to my events', onPress: () => router.replace('/') }}
       />
     );
   }
   if (preview.banned) {
-    return <MessageState icon="hand.raised" title="You can’t join this trip" message="The organizer removed you from this trip." action={{ title: 'Go to my trips', onPress: () => router.replace('/') }} />;
+    return <MessageState icon="hand.raised" title="You can’t join this event" message="The organizer removed you from this event." action={{ title: 'Go to my events', onPress: () => router.replace('/') }} />;
   }
 
   // Home first, then the trip on top, so the trip page always has a back
@@ -99,7 +99,7 @@ export default function JoinTrip() {
       <View style={{ width: readableWidth, gap: space.xl }}>
         <View style={{ gap: space.md, alignItems: 'center' }}>
           <Txt variant="callout" tone="secondary" style={{ textAlign: 'center' }}>
-            {preview.alreadyMember ? 'You’re already in this trip' : `${preview.ownerName} invited you to`}
+            {preview.alreadyMember ? 'You’re already in this event' : `${preview.ownerName} invited you to`}
           </Txt>
           {/* The same card as on the home page. */}
           <View style={{ width: '100%', borderRadius: radius.lg, overflow: 'hidden' }}>
@@ -121,17 +121,17 @@ export default function JoinTrip() {
           <Row style={{ alignItems: 'flex-start' }} gap={space.md}>
             <Icon name="lock.fill" size={16} color={c.locked} />
             <Txt variant="callout" tone="secondary" style={{ flex: 1 }}>
-              Everything members add stays sealed until {formatRevealMoment(preview.unlocksAt)}. Then all trip members,
+              Everything members add stays sealed until {formatRevealMoment(preview.unlocksAt)}. Then all event members,
               including you, can see, save and share the photos and videos you add.
             </Txt>
           </Row>
         </Card>
 
         {preview.alreadyMember ? (
-          <Button title="Open trip" onPress={() => openTrip(preview.tripId)} />
+          <Button title="Open event" onPress={() => openTrip(preview.tripId)} />
         ) : (
           <>
-            <Button title="Join trip" onPress={join} loading={joining} />
+            <Button title="Join event" onPress={join} loading={joining} />
             <Button title="Not now" kind="plain" onPress={() => router.replace('/')} />
           </>
         )}
