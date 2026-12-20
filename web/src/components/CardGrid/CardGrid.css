@@ -1,0 +1,152 @@
+.event-wall,
+.closing:before,
+.hero-backdrop:before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.closing:before,
+.hero-backdrop:before {
+  content: '';
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 42% 56% at 50% 50%,
+    rgba(0, 0, 0, 0.7),
+    rgba(0, 0, 0, 0.49) 51%,
+    rgba(0, 0, 0, 0.23) 100%
+  );
+}
+.event-wall {
+  z-index: -2;
+  container-type: size;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(8px, 1vw, 16px);
+  user-select: none;
+}
+.event-column {
+  --gap: clamp(8px, 1vw, 16px);
+  --pitch: 47cqh;
+  --offset: -0.026;
+  --travel: 3cqh;
+  display: grid;
+  gap: var(--gap);
+  position: relative;
+  top: calc(var(--pitch) * var(--offset));
+  min-width: 0;
+}
+.event-column:nth-child(2) {
+  --offset: -0.62;
+  --travel: 6cqh;
+}
+.event-column:nth-child(3) {
+  --offset: -0.34;
+  --travel: 4cqh;
+}
+.event-column:nth-child(4) {
+  --offset: -0.56;
+  --travel: 7cqh;
+}
+.event-column:nth-child(5) {
+  --offset: -0.015;
+  --travel: 3.5cqh;
+}
+.event-column .moment:nth-child(4) {
+  display: none;
+}
+/* Keep background lettering from competing with the download prompt. */
+.event-column:nth-child(3) .moment:nth-child(2) :is(b, span) {
+  opacity: 0.14;
+}
+@media (max-width: 650px) {
+  .event-column:nth-child(3) .moment:nth-child(2) :is(b, span) {
+    opacity: 1;
+  }
+  .event-column:not(:nth-child(3)) .moment:nth-child(2) span {
+    opacity: 0.35;
+  }
+  .event-column:nth-child(3) .moment:nth-child(3) :is(b, span) {
+    opacity: 0.12;
+  }
+}
+@keyframes settle {
+  from {
+    transform: translateY(calc(-1 * var(--travel)));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .event-column {
+      animation: settle linear both;
+      animation-timeline: --reveal;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@media (max-width: 950px) {
+  .event-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .event-column:nth-child(2),
+  .event-column:nth-child(4) {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .event-wall {
+    gap: 7px;
+  }
+  .event-column {
+    --pitch: 35cqh;
+    --gap: 7px;
+  }
+  .event-column .moment:nth-child(4) {
+    display: block;
+  }
+  .event-column:nth-child(3) {
+    --offset: -0.42;
+  }
+  .event-column:nth-child(5) {
+    --offset: -0.035;
+  }
+}
+.event-gallery {
+  --cover-width: 15.7cqw;
+  --space: calc(var(--cover-width) * 0.065);
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, var(--cover-width));
+  justify-content: center;
+  align-items: start;
+  gap: var(--space);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.gallery-column {
+  display: grid;
+  gap: var(--space);
+  min-width: 0;
+}
+.gallery-column:nth-child(even) {
+  margin-top: calc(var(--cover-width) * 0.44);
+}
+.event-gallery .moment {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+}
+@media (max-width: 980px) {
+  .event-gallery {
+    --cover-width: 17.4cqw;
+  }
+}
+@media (max-width: 720px) {
+  .event-gallery {
+    --cover-width: 27cqw;
+  }
+}

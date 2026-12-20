@@ -10,19 +10,37 @@ import { useTheme } from './theme';
 
 const SIZE = 36;
 const MAX_SHOWN = 6;
-/** Overlapping member avatars, optionally ending in an invite "+" button. */
-export function MembersRow({ members, onInvite, size = SIZE }: { members: Member[]; onInvite?: () => void; size?: number }) {
+/** Overlapping member avatars, optionally ending in an invite "+" button. Tapping the avatars calls `onPressMembers`. */
+export function MembersRow({
+  members,
+  onInvite,
+  onPressMembers,
+  size = SIZE,
+}: {
+  members: Member[];
+  onInvite?: () => void;
+  onPressMembers?: () => void;
+  size?: number;
+}) {
   const c = useTheme();
   const OVERLAP = Math.round(size * 0.28);
   const circle = { width: size, height: size, borderRadius: size / 2 };
   const shown = members.slice(0, MAX_SHOWN);
   const extra = members.length - shown.length;
-  const ring = { borderColor: c.background, borderWidth: 2 };
+  const ring = { borderColor: c.background, borderWidth: 1 };
   const names = members.map((m) => (m.isMe ? 'you' : m.displayName)).join(', ');
 
   return (
     <View style={styles.row}>
-      <View style={styles.row} accessible accessibilityLabel={`${members.length} members: ${names}`}>
+      <Pressable
+        style={({ pressed }) => [styles.row, { opacity: onPressMembers && pressed ? 0.7 : 1 }]}
+        disabled={!onPressMembers}
+        onPress={onPressMembers ? withTap(onPressMembers) : undefined}
+        hitSlop={8}
+        accessible
+        accessibilityRole={onPressMembers ? 'button' : undefined}
+        accessibilityLabel={`${members.length} members: ${names}`}
+        accessibilityHint={onPressMembers ? 'Shows everyone in the event' : undefined}>
         {shown.map((m, i) => (
           <Avatar
             key={m.userId}
@@ -41,7 +59,7 @@ export function MembersRow({ members, onInvite, size = SIZE }: { members: Member
             </Txt>
           </View>
         ) : null}
-      </View>
+      </Pressable>
       {onInvite ? (
         <Pressable
           accessibilityRole="button"
@@ -74,7 +92,7 @@ export function MembersRowSkeleton({ count = 4, size = SIZE }: { count?: number;
           height={size}
           rounded={size / 2}
           order={i}
-          style={{ marginLeft: i === 0 ? 0 : -overlap, zIndex: count - i, borderWidth: 2, borderColor: c.background }}
+          style={{ marginLeft: i === 0 ? 0 : -overlap, zIndex: count - i, borderWidth: 1, borderColor: c.background }}
         />
       ))}
     </View>

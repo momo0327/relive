@@ -52,6 +52,7 @@ export function LockedTripView({
         // The cover runs on behind the frosted cards, blurring and fading out.
         immersive
         onInvite={() => router.push(`/trips/${trip.id}/invite`)}
+        onMembers={() => router.push(`/trips/${trip.id}/members`)}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
+import { cachedProfile, loadProfile } from '@/lib/profile-cache';
 import { useAppearancePref } from '@/lib/appearance';
 import { config } from '@/lib/config';
 import { ensureNotificationPermission, notificationsEnabled, setNotificationsEnabled, syncTripNotifications } from '@/lib/notifications';
@@ -24,7 +25,8 @@ export default function Settings() {
   const { items, clearAll } = useUploads();
   const [pref, setPref] = useAppearancePref();
   const router = useRouter();
-  const [profile, setProfile] = useState<Profile | null>(null);
+  // Last known profile first, so the name and photo are there as the page opens.
+  const [profile, setProfile] = useState<Profile | null>(() => cachedProfile(userId));
   const [deleting, setDeleting] = useState(false);
   const [reminders, setReminders] = useState(notificationsEnabled);
 
@@ -47,11 +49,10 @@ export default function Settings() {
   // Reload when returning from Edit Profile.
   useFocusEffect(
     useCallback(() => {
-      backend
-        .getProfile()
+      loadProfile(backend, userId)
         .then(setProfile)
         .catch(() => undefined);
-    }, [backend]),
+    }, [backend, userId]),
   );
 
   function openLink(url: string, missing: string) {

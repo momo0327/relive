@@ -1,0 +1,42 @@
+header,
+nav {
+  display: flex;
+  align-items: center;
+}
+header {
+  height: 94px;
+  justify-content: space-between;
+}
+nav {
+  gap: 36px;
+  font-weight: 480;
+  letter-spacing: -0.025em;
+}
+nav > a:not(.pill):hover {
+  color: var(--grey);
+}
+nav .pill {
+  height: 46px;
+  padding: 0 22px;
+}
+@media (max-width: 720px) {
+  header {
+    height: 76px;
+  }
+  nav {
+    gap: 18px;
+    font-size: 0.93rem;
+  }
+  nav .pill {
+    height: 41px;
+    padding: 0 17px;
+  }
+  nav .pill svg {
+    display: none;
+  }
+}
+@media (max-width: 530px) {
+  nav > a:not(.pill) {
+    display: none;
+  }
+}

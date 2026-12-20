@@ -1,0 +1,42 @@
+dialog {
+  border: none;
+  border-radius: 32px;
+  text-align: center;
+  padding: 50px 35px 36px;
+  width: min(410px, 92vw);
+  color: inherit;
+}
+dialog::backdrop {
+  background: #10101073;
+  backdrop-filter: blur(7px);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog h2 {
+  font-size: 2.4rem;
+}
+dialog p {
+  margin: 14px auto 0;
+  max-width: 290px;
+  font-size: 1.04rem;
+}
+dialog img {
+  display: block;
+  margin: 10px auto 18px;
+  max-width: 100%;
+  height: auto;
+}
+.close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  font-size: 1.65rem;
+  display: grid;
+  place-content: center;
+  background: #eee;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-weight: 350;
+}

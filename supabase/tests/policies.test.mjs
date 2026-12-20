@@ -58,6 +58,7 @@ const users = {
   bob: '00000000-0000-4000-8000-00000000000b',
   carol: '00000000-0000-4000-8000-00000000000c',
   mallory: '00000000-0000-4000-8000-00000000000d',
+  dave: '00000000-0000-4000-8000-00000000000e',
 };
 for (const [name, id] of Object.entries(users)) {
   await db.query(`insert into auth.users (id, raw_user_meta_data) values ($1, $2)`, [id, { full_name: name }]);
@@ -117,7 +118,8 @@ await test('non-members cannot see the trip', async () => {
 
 await test('invite tokens are stored hashed and join requires the token', async () => {
   token = (await as('alice', `select public.create_invite($1) as t`, [tripId])).rows[0].t;
-  assert.match(token, /^[A-Za-z0-9_-]{32}$/);
+  // Short code: 8 symbols, no 0/O or 1/I.
+  assert.match(token, /^[A-HJ-NP-Z2-9]{8}$/);
   const raw = await db.query(`select count(*)::int as n from public.trip_invites where token_hash = convert_to($1, 'utf8')`, [token]);
   assert.equal(raw.rows[0].n, 0);
   await rejects(as('bob', `select * from public.trip_invites`), /permission denied/);
@@ -127,6 +129,25 @@ await test('invite tokens are stored hashed and join requires the token', async 
   assert.equal(preview.already_member, false);
   const joined = (await as('bob', `select public.accept_invite($1) as id`, [token])).rows[0].id;
   assert.equal(joined, tripId);
+});
+
+await test('short invite codes resolve however they are typed; old 32-character links still work', async () => {
+  const code = (await as('alice', `select public.create_invite($1) as t`, [tripId])).rows[0].t;
+  for (const typed of [code, `${code.slice(0, 4)}-${code.slice(4)}`, code.toLowerCase(), ` ${code.slice(0, 4)} ${code.slice(4)} `]) {
+    const p = (await as('dave', `select public.preview_invite($1) as p`, [typed])).rows[0].p;
+    assert.equal(p?.name, 'Lisbon', `resolves "${typed}"`);
+  }
+  // A 32-character token minted before this change (stored as its hash).
+  const legacy = 'L'.repeat(16) + 'egacy_token-0123';
+  await db.query(
+    `insert into public.trip_invites (trip_id, token_hash, created_by, expires_at)
+     select $1, extensions.digest($2, 'sha256'), owner_id, unlocks_at from public.trips where id = $1`,
+    [tripId, legacy],
+  );
+  assert.equal((await as('dave', `select public.preview_invite($1) as p`, [legacy])).rows[0].p?.name, 'Lisbon');
+  // Look-alike symbols are not part of any code.
+  assert.equal((await as('dave', `select public.preview_invite($1) as p`, ['O0I1O0I1'])).rows[0].p, null);
+  await rejects(as('dave', `select public.invite_code_canonical('abc')`), /permission denied/);
 });
 
 await test('invite guessing is rate limited', async () => {

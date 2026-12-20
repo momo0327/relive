@@ -1,0 +1,37 @@
+.status {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 13.2cqw;
+  background: linear-gradient(#fafafa 90%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8.6% 0 13%;
+}
+.status strong {
+  font-size: 4.14cqw;
+  letter-spacing: 0;
+  font-weight: 650;
+}
+.status i {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30%;
+  height: 8.1cqw;
+  background: #010101;
+  border-radius: 50px;
+}
+.status i:after {
+  content: '';
+  position: absolute;
+  width: 3.3cqw;
+  height: 3.3cqw;
+  top: 2.4cqw;
+  right: 2.45cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 54% 46%, #212443, #0b1021 25%, #070709 55%, #16161a);
+}
+.status svg {
+  width: 19.8cqw;
+}

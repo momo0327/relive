@@ -217,6 +217,7 @@ export function GalleryView({ trip, onStuckChange }: { trip: TripDetail; onStuck
     <View style={{ flex: 1 }} {...(selected ? null : filterSwipe.panHandlers)}>
       <TripHeroScroll
         trip={trip}
+        onMembers={() => router.push(`/trips/${trip.id}/members`)}
         // The filter stays pinned under the header while scrolling the grid.
         stickyHeader={
           counts.all > 0 ? (

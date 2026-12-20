@@ -1,26 +1,24 @@
 import * as Clipboard from 'expo-clipboard';
+import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import { useState } from 'react';
+import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { friendlyError } from '@/lib/errors';
-import { cacheInvite, cachedInvite, inviteUrl } from '@/lib/invite-link';
+import { cacheInvite, cachedInvite, formatInviteCode, inviteUrl, isShortCode } from '@/lib/invite-link';
 import { useSession } from '@/lib/session';
-import type { Member, TripDetail } from '@/lib/types';
+import type { TripDetail } from '@/lib/types';
 import { useLoad } from '@/lib/use-load';
-import { useA11yPrefs } from '@/ui/a11y';
-import { Avatar } from '@/ui/avatar';
 import { useLayout } from '@/ui/layout';
-import { Button, Icon, Row, Txt } from '@/ui/primitives';
+import { Button, Txt } from '@/ui/primitives';
 import { ErrorState, LoadingState } from '@/ui/states';
 import { radius, space, useTheme } from '@/ui/theme';
 import { withTap } from '@/ui/haptics';
 import { TripPoster } from '@/ui/trip-poster';
 
-/** Invite Friends sheet: one link, one big share button, and "Make a new link" for the organizer. */
+/** Invite Friends sheet: the invite code, one big share button, and "Make a new code" for the organizer. */
 export default function Invite() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useTheme();
@@ -32,16 +30,20 @@ export default function Invite() {
   const { data, error, reload, setData } = useLoad(async () => {
     const trip = await backend.getTrip(id);
     let token = mode === 'live' ? await cachedInvite(id) : null;
-    if (!token) {
+    // Links saved before short codes still work, but the card shows a code, so make one.
+    if (!token || !isShortCode(token)) {
       token = await backend.createInvite(id);
       if (mode === 'live') await cacheInvite(id, token);
     }
-    return { trip, link: inviteUrl(token) };
+    return { trip, link: inviteUrl(token), code: token };
   });
 
   if (!data) return error ? <ErrorState message={error} onRetry={reload} /> : <LoadingState label="Creating invite link" />;
-  const { trip, link } = data;
-  const message = `Join “${trip.name}” on Relive. Everything we capture stays hidden until the event ends. ${link}`;
+  const { trip, link, code } = data;
+  const shownCode = formatInviteCode(code);
+  // A server without short codes still hands out 32-character tokens: show just the link then.
+  const hasCode = isShortCode(code);
+  const message = `Join “${trip.name}” on Relive. Everything we capture stays hidden until the event ends. ${link}${hasCode ? ` (code ${shownCode})` : ''}`;
   const displayLink = link.replace(/^[a-z]+:\/\//, '');
 
   async function copy() {
@@ -52,7 +54,7 @@ export default function Invite() {
   }
 
   function makeNewLink() {
-    Alert.alert('Make a new link?', 'Every link shared so far stops working. People already in the event stay in it.', [
+    Alert.alert('Make a new code?', 'Every code and link shared so far stops working. People already in the event stay in it.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Make new link',
@@ -63,10 +65,10 @@ export default function Invite() {
             await backend.revokeInvites(id);
             const token = await backend.createInvite(id);
             if (mode === 'live') await cacheInvite(id, token);
-            setData({ trip, link: inviteUrl(token) });
+            setData({ trip, link: inviteUrl(token), code: token });
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
           } catch (e) {
-            Alert.alert('Couldn’t make a new link', friendlyError(e));
+            Alert.alert('Couldn’t make a new code', friendlyError(e));
           } finally {
             setRenewing(false);
           }
@@ -85,26 +87,32 @@ export default function Invite() {
             Share with friends
           </Txt>
           <Txt variant="callout" tone="secondary" style={{ textAlign: 'center' }}>
-            Give your friends access to {trip.name} and count down to the reveal together.
+            Bring everyone into {trip.name}. Nobody sees a thing until it’s over.
           </Txt>
         </View>
 
+        {/* The code, big enough to read out; tapping copies the full link. */}
         <Pressable
           onPress={withTap(copy)}
           accessibilityRole="button"
-          accessibilityLabel="Invite link"
-          accessibilityHint="Copies the link"
-          style={({ pressed }) => [styles.linkCard, { backgroundColor: c.surface, opacity: pressed ? 0.8 : 1 }]}>
-          <Icon name="link" size={16} color={c.textSecondary} />
-          <Txt variant="subhead" style={{ flex: 1, fontWeight: '600' }} numberOfLines={1}>
+          accessibilityLabel={hasCode ? `Invite code ${shownCode.split('').join(' ')}` : 'Invite link'}
+          accessibilityHint="Copies the invite link"
+          style={({ pressed }) => [styles.codeCard, { backgroundColor: c.surface, opacity: pressed ? 0.8 : 1 }]}>
+          <Txt variant="footnote" tone={copied ? 'success' : 'secondary'} style={styles.codeLabel}>
+            {copied ? 'LINK COPIED' : hasCode ? 'INVITE CODE' : 'INVITE LINK'}
+          </Txt>
+          {hasCode ? (
+            <Txt style={[styles.code, { color: c.text }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
+              {shownCode}
+            </Txt>
+          ) : null}
+          <Txt
+            variant="subhead"
+            tone={hasCode ? 'secondary' : undefined}
+            numberOfLines={1}
+            style={{ textAlign: 'center', fontWeight: hasCode ? undefined : '600' }}>
             {displayLink}
           </Txt>
-          <Row gap={4}>
-            <Icon name={copied ? 'checkmark' : 'doc.on.doc'} size={13} color={copied ? c.success : c.textSecondary} />
-            <Txt variant="footnote" tone={copied ? 'success' : 'secondary'}>
-              {copied ? 'Copied' : 'Copy'}
-            </Txt>
-          </Row>
         </Pressable>
 
         <Button title="Invite Friends" onPress={() => Share.share({ message })} style={{ alignSelf: 'stretch' }} />
@@ -119,7 +127,7 @@ export default function Invite() {
             {trip.isOwner ? (
               <Pressable onPress={withTap(makeNewLink)} disabled={renewing} accessibilityRole="button" hitSlop={8}>
                 <Txt variant="footnote" tone="secondary" style={{ fontWeight: '600', textDecorationLine: 'underline' }}>
-                  {renewing ? 'Making a new link…' : 'Make a new link'}
+                  {renewing ? 'Making a new code…' : 'Make a new code'}
                 </Txt>
               </Pressable>
             ) : null}
@@ -130,21 +138,15 @@ export default function Invite() {
   );
 }
 
-/** Emoji faces that float around the card when there are few member photos. */
-const FACES = ['🥳', '😎', '🤩'];
+/** Memoji-style faces floating around the card: top right, then bottom left. */
+const FACES = [require('@/assets/images/faces/wink.png'), require('@/assets/images/faces/smile.png')];
 
 /**
- * The trip's card (same poster as on the home page) with members' faces
- * floating around it, gently bobbing.
+ * The event's card (same poster as on the home page) with two faces beside it.
  */
 function InviteHero({ trip }: { trip: TripDetail }) {
-  const withPhotos = trip.members.filter((m) => m.avatarUrl).slice(0, 3);
-  const bubbles: ({ kind: 'member'; member: Member } | { kind: 'emoji'; face: string })[] = [
-    ...withPhotos.map((member) => ({ kind: 'member' as const, member })),
-    ...FACES.map((face) => ({ kind: 'emoji' as const, face })),
-  ].slice(0, 3);
   return (
-    <View style={styles.hero} accessible accessibilityLabel={`${trip.name} trip card`}>
+    <View style={styles.hero} accessible accessibilityLabel={`${trip.name} event card`}>
       <View style={styles.heroCard}>
         <TripPoster
           name={trip.name}
@@ -156,54 +158,57 @@ function InviteHero({ trip }: { trip: TripDetail }) {
           compact
         />
       </View>
-      {bubbles.map((b, i) => (
-        <Floating key={i} index={i} style={BUBBLE_SPOTS[i]}>
-          {b.kind === 'member' ? (
-            <Avatar id={b.member.userId} name={b.member.displayName} url={b.member.avatarUrl} color={b.member.avatarColor} size={BUBBLE_SPOTS[i].width - 8} />
-          ) : (
-            <Text style={{ fontSize: (BUBBLE_SPOTS[i].width as number) * 0.5 }}>{b.face}</Text>
-          )}
-        </Floating>
+      {/* Two faces: top right and bottom left. */}
+      {FACES.map((face, i) => (
+        <Bubble key={i} style={BUBBLE_SPOTS[i]}>
+          <Image
+            source={face}
+            style={{ width: BUBBLE_SPOTS[i].width * 0.8, height: BUBBLE_SPOTS[i].width * 0.8 }}
+            contentFit="contain"
+            transition={0}
+            accessible={false}
+          />
+        </Bubble>
       ))}
     </View>
   );
 }
 
 const BUBBLE_SPOTS = [
-  { width: 64, height: 64, top: -6, right: 30 },
-  { width: 58, height: 58, bottom: 10, left: 22 },
-  { width: 44, height: 44, top: 22, left: 40 },
+  // Soft Memoji-style backdrops, a different colour for each face.
+  { width: 64, height: 64, top: -6, right: 30, backgroundColor: '#BFE2FF' },
+  { width: 58, height: 58, bottom: 10, left: 22, backgroundColor: '#FFD2DF' },
 ];
 
-/** A white bubble that bobs up and down (still with Reduce Motion). */
-function Floating({ index, style, children }: { index: number; style: object; children: React.ReactNode }) {
-  const { reduceMotion } = useA11yPrefs();
-  const y = useSharedValue(0);
-  useEffect(() => {
-    if (reduceMotion) return;
-    y.value = withDelay(
-      index * 400,
-      withRepeat(withSequence(withTiming(-6, { duration: 1400, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1400, easing: Easing.inOut(Easing.quad) })), -1),
-    );
-  }, [index, reduceMotion, y]);
-  const animated = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  return <Animated.View style={[styles.bubble, style, animated]}>{children}</Animated.View>;
+/** A round coloured bubble holding one face. */
+function Bubble({ style, children }: { style: object; children: React.ReactNode }) {
+  return <View style={[styles.bubble, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   sheet: { alignItems: 'center', paddingHorizontal: space.xl, paddingTop: space.xl },
-  linkCard: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.lg, paddingHorizontal: space.lg, minHeight: 52 },
+  codeCard: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    gap: space.xs,
+    borderRadius: radius.lg,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.lg,
+  },
+  codeLabel: { fontWeight: '600', letterSpacing: 1 },
+  code: { fontSize: 38, lineHeight: 46, fontWeight: '800', letterSpacing: 4, textAlign: 'center' },
   hero: { width: 300, height: 230, alignItems: 'center', justifyContent: 'center' },
   heroCard: {
     width: 160,
     borderRadius: 22,
     overflow: 'hidden',
-    transform: [{ rotate: '-3deg' }],
   },
   bubble: {
     position: 'absolute',
     borderRadius: 999,
     backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',

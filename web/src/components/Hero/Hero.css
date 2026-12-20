@@ -1,0 +1,131 @@
+.intro {
+  text-align: center;
+  padding-top: clamp(28px, calc(5.2vw - 20px), 72px);
+}
+h1 {
+  font-size: clamp(3.05rem, 5.9vw, 6.4rem);
+  font-weight: 500;
+}
+h1 span {
+  display: block;
+  color: #8f8f8f;
+}
+.intro p {
+  font-size: clamp(1.13rem, 1.58vw, 1.55rem);
+  line-height: 1.4;
+  margin: 20px auto 28px;
+  color: #494949;
+  letter-spacing: -0.033em;
+}
+.scene {
+  --phone: clamp(318px, 28vw, 456px);
+  --rise: clamp(46px, 4.7vw, 80px);
+  margin-top: clamp(48px, 4.25vw, 76px);
+  height: calc(var(--rise) + clamp(414px, 36.8vw, 610px));
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+  border-radius: 0 0 var(--radius) var(--radius);
+  isolation: isolate;
+}
+.preview {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  line-height: 1;
+  font-weight: 520;
+  letter-spacing: -0.025em;
+  gap: 0.5em;
+  white-space: nowrap;
+  color: white;
+  border-radius: 200px;
+  transition:
+    background 0.22s,
+    transform 0.22s;
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  font-size: 0.94rem;
+  height: 46px;
+  padding: 0 19px 0 15px;
+  backdrop-filter: blur(16px);
+  background: #1119;
+  border: 1px solid #fff3;
+}
+.preview:active {
+  transform: scale(0.97);
+}
+.preview:hover {
+  background: #111d;
+}
+.preview svg {
+  width: 19px;
+  height: 19px;
+}
+@media (min-width: 951px) {
+  .scene {
+    /* Let the phone’s top controls sit above the event covers. */
+    --rise: calc(var(--phone) * 0.32);
+    margin-top: clamp(38px, calc(4.25vw - 10px), 66px);
+  }
+}
+@media (min-width: 1000px) and (max-height: 810px) {
+  .intro {
+    padding-top: 22px;
+  }
+  .scene {
+    margin-top: 32px;
+  }
+  .intro p {
+    margin: 15px auto 23px;
+  }
+  h1 {
+    font-size: min(5.9vw, 4.9rem);
+  }
+}
+@media (max-width: 950px) {
+  .scene {
+    height: 435px;
+  }
+  .preview {
+    right: 14px;
+    bottom: 18px;
+    padding: 0 12px;
+    gap: 6px;
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 720px) {
+  h1 {
+    font-size: clamp(3.1rem, 10.5vw, 4.1rem);
+    line-height: 1;
+  }
+  .intro {
+    padding-top: 26px;
+  }
+  .intro p {
+    font-size: 1.1rem;
+    max-width: 340px;
+    text-wrap: balance;
+    margin: 18px auto 23px;
+  }
+  .scene {
+    --phone: min(60vw, clamp(236px, 57vw, 290px));
+    --rise: 58px;
+    margin-top: 34px;
+    height: clamp(342px, 80vw, 410px);
+  }
+  .preview {
+    display: none;
+  }
+}
+@media (max-width: 530px) {
+  .intro {
+    padding-top: 20px;
+  }
+  .intro p {
+    max-width: 310px;
+  }
+}

@@ -5,6 +5,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { formatTripDates, plural } from '@/lib/format';
 import { syncTripNotifications } from '@/lib/notifications';
 import { endFinishedCountdowns } from '@/lib/live-activity';
+import { loadProfile } from '@/lib/profile-cache';
 import { useSession } from '@/lib/session';
 import { onTripListChange, takeTripListStale, withLocalCover } from '@/lib/trip-list';
 import { setTripPreview } from '@/lib/trip-preview';
@@ -21,7 +22,11 @@ import { haptic, withTap } from '@/ui/haptics';
 
 export default function MyTrips() {
   const router = useRouter();
-  const { backend, pendingInvite, setPendingInvite, mode } = useSession();
+  const { backend, pendingInvite, setPendingInvite, mode, userId } = useSession();
+  // Warm the profile so Settings opens with the name and photo already there.
+  useEffect(() => {
+    loadProfile(backend, userId).catch(() => undefined);
+  }, [backend, userId]);
   const { gutter, contentWidth, tripColumns } = useLayout();
   // The app's grey (cards, fields), used as the tint of the header's glass buttons.
   const c = useTheme();
@@ -252,32 +257,22 @@ const TripCard = memo(
 
 /**
  * No events yet: the website's closing section, a gallery of sample event
- * cards, "Ready to Relive?", and the two ways in (create, or join with a link).
+ * cards, a short hint, and the two ways in (create, or join with a link).
  */
 function EmptyTrips({ contentWidth }: { contentWidth: number }) {
   const router = useRouter();
-  const { width } = useLayout();
-  // The website's closing section: card gallery, "Ready to Relive?", one button.
-  const headline = Math.min(Math.max(width * 0.08, 40.8), 56.8);
-  const headlineSize = {
-    fontSize: headline,
-    lineHeight: headline,
-    letterSpacing: -0.063 * headline,
-  };
+  // The website's closing section: card gallery, then the hint and the two ways in.
   return (
     <View style={{ alignItems: 'center', marginTop: space.xxl }}>
       <EventWall contentWidth={contentWidth} />
-      {/* Two lines, the second in grey, like the website. */}
-      <View
-        accessible
-        accessibilityRole="header"
-        accessibilityLabel="Ready to Relive?"
-        style={{
-          marginTop: Math.min(Math.max(width * 0.11, 40), 64),
-          marginBottom: 24,
-        }}>
-        <Txt style={[styles.ctaHeadline, headlineSize]}>Ready to</Txt>
-        <Txt style={[styles.ctaHeadline, headlineSize, { color: '#727272' }]}>Relive?</Txt>
+      {/* Quiet and centred: the cards are the visual, this is just the hint. */}
+      <View style={{ alignItems: 'center', gap: space.xs, paddingHorizontal: space.lg, marginTop: space.xxxl, marginBottom: space.lg }}>
+        <Txt variant="title2" style={{ textAlign: 'center', fontWeight: '600' }} accessibilityRole="header">
+          No events yet
+        </Txt>
+        <Txt variant="subhead" tone="secondary" style={{ textAlign: 'center' }}>
+          Invite friends, capture together, and see it all when the event ends.
+        </Txt>
       </View>
       <Button title="Create an event" icon="plus" onPress={() => router.push('/trips/new')} style={styles.ctaButton} />
       <Txt
@@ -295,6 +290,5 @@ function EmptyTrips({ contentWidth }: { contentWidth: number }) {
 const styles = StyleSheet.create({
   // Matches the poster's rounded corners so the zoom starts from the card shape.
   zoomSource: { borderRadius: radius.lg, overflow: 'hidden' },
-  ctaHeadline: { fontWeight: '500', textAlign: 'center' },
   ctaButton: { height: 54, paddingLeft: 21, paddingRight: 24 },
 });

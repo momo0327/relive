@@ -15,10 +15,38 @@ export function inviteUrl(token: string): string {
   return Linking.createURL(`join/${token}`);
 }
 
-/** Pulls a token out of a pasted link or raw code. */
+/** Invites made before short codes: 32 URL-safe characters. */
+const LONG_TOKEN = /^[A-Za-z0-9_-]{32}$/;
+/** Short codes: 8 symbols without 0/O or 1/I (matches the server's alphabet). */
+const SHORT_CODE = /^[A-HJ-NP-Z2-9]{8}$/;
+
+/**
+ * Pulls an invite out of whatever was pasted or opened: a link (…/join/X,
+ * …/join/?t=X, relive://join/X), a long token, or a short code typed in any
+ * case, with or without the dash. Returns the long token or the canonical code.
+ */
 export function parseInviteToken(input: string): string | null {
-  const match = input.trim().match(/(?:join\/)?([A-Za-z0-9_-]{32})(?:[/?#].*)?$/);
-  return match ? match[1] : null;
+  const text = input.trim();
+  if (!text) return null;
+  const fromLink = text.match(/[?&]t=([^&#\s]+)/)?.[1] ?? text.match(/\/(?:join|j)\/([^/?#\s]+)/)?.[1];
+  let candidate = fromLink ?? text;
+  try {
+    candidate = decodeURIComponent(candidate);
+  } catch {
+    return null;
+  }
+  if (LONG_TOKEN.test(candidate)) return candidate;
+  const code = candidate.replace(/[\s-]/g, '').toUpperCase();
+  return SHORT_CODE.test(code) ? code : null;
+}
+
+export function isShortCode(token: string): boolean {
+  return SHORT_CODE.test(token);
+}
+
+/** W3MS6BTQ → W3MS-6BTQ, for showing and reading out. */
+export function formatInviteCode(code: string): string {
+  return isShortCode(code) ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
 }
 
 // The server keeps only a hash of each token, so the device remembers the

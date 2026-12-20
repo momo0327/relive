@@ -156,7 +156,9 @@ export const previewBackend: Backend = {
   },
 
   async createInvite() {
-    return `preview${Crypto.randomUUID().replace(/-/g, '').slice(0, 25)}`;
+    // Same shape as a live short code (8 symbols, no 0/O or 1/I).
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return Array.from(Crypto.getRandomBytes(8), (b) => alphabet[b % 32]).join('');
   },
   async revokeInvites() {},
 

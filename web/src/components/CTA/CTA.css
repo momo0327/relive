@@ -1,0 +1,89 @@
+.relive-cta {
+  display: block;
+  scroll-margin-top: 32px;
+}
+.closing {
+  margin-block: clamp(72px, 9vw, 146px) clamp(36px, 4.2vw, 72px);
+  min-height: clamp(480px, 48vw, 740px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #101010;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  padding: 55px 16px;
+  view-timeline-name: --reveal;
+}
+.closing > img {
+  width: clamp(64px, 5.75vw, 86px);
+  height: auto;
+  border-radius: 23%;
+  box-shadow: 0 6px 24px #0003;
+}
+.closing h2 {
+  font-weight: 500;
+  margin: 22px 0 30px;
+  text-shadow: 0 3px 20px #0006;
+  letter-spacing: -0.055em;
+}
+.closing .primary {
+  color: #121212;
+  background: #fff;
+  box-shadow: 0 4px 20px #0003;
+}
+.closing .primary:hover {
+  background: #eee;
+}
+@media (max-width: 950px) {
+  .closing {
+    min-height: clamp(440px, 65vw, 600px);
+  }
+  .closing:before {
+    background: radial-gradient(ellipse 58% 47%, #000b, #0008 58%, #0004);
+  }
+}
+@media (max-width: 650px) {
+  .closing {
+    min-height: clamp(440px, 117vw, 570px);
+  }
+  .closing h2 {
+    font-size: clamp(1.95rem, 8.75vw, 2.7rem);
+    margin: 18px 0 25px;
+  }
+  .closing:before {
+    background: linear-gradient(#0003, #0005 17%, #000a 42%, #000a 57%, #0005 82%, #0003);
+  }
+}
+@media (max-width: 720px) {
+  .closing h2 {
+    max-width: 350px;
+    margin-inline: auto;
+  }
+}
+/* The gallery variant lets the event covers end at different heights on white. */
+.gallery-cta {
+  container-type: inline-size;
+  margin: clamp(72px, 9vw, 146px) auto clamp(72px, 8vw, 130px);
+  text-align: center;
+}
+.gallery-cta h2 {
+  font-weight: 500;
+  margin: clamp(42px, 5vw, 82px) auto clamp(24px, 2.1vw, 34px);
+  font-size: clamp(2.6rem, 5vw, 5.25rem);
+  line-height: 1;
+}
+.gallery-cta h2 span {
+  display: block;
+  color: #8f8f8f;
+}
+@media (max-width: 720px) {
+  .gallery-cta h2 {
+    font-size: clamp(2.55rem, 8vw, 3.55rem);
+    margin-top: clamp(40px, 11vw, 64px);
+  }
+}

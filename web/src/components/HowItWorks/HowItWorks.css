@@ -1,0 +1,115 @@
+.walkthrough {
+  max-width: 1130px;
+  padding: clamp(74px, 9vw, 152px) 0;
+}
+.walkthrough > .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.step-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(64px, 9vw, 144px);
+}
+
+/* Copy on one side, the pair of phones on the other; the sides swap each step. */
+.step-row {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+  gap: 8%;
+}
+.step-row:nth-child(even) {
+  grid-template-columns: 1.15fr 0.85fr;
+}
+.step-row:nth-child(even) .step-copy {
+  order: 2;
+}
+
+.step-number {
+  display: block;
+  font-family: Anton, Inter, sans-serif;
+  font-size: clamp(4.5rem, 7.5vw, 7.5rem);
+  line-height: 1;
+  letter-spacing: 0;
+  color: #f4f4f4;
+  margin-bottom: clamp(14px, 1.6vw, 24px);
+}
+.step-copy h3 {
+  max-width: 420px;
+  line-height: 1.1;
+}
+.step-copy p {
+  margin-top: 16px;
+  max-width: 390px;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+  color: #575757;
+  text-wrap: pretty;
+}
+
+/* Two phones that overlap a little, the second one lower and in front. */
+.step-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(40px, 5vw, 72px) 0 clamp(28px, 3vw, 44px);
+  background: #f4f4f4;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.step-stage .device {
+  --phone: min(40%, 244px);
+  flex: none;
+  box-shadow:
+    0 16px 35px -10px #0003,
+    0 2px 6px #0002,
+    inset 0 0 0 1px #444,
+    inset 0 0 0 2px #d9d9d9;
+}
+.step-stage .device + .device {
+  margin-left: -6%;
+  margin-top: 12%;
+  box-shadow:
+    -18px 22px 44px -14px #0004,
+    0 2px 6px #0002,
+    inset 0 0 0 1px #444,
+    inset 0 0 0 2px #d9d9d9;
+}
+.step-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.screen-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #e7e7e7;
+}
+
+@media (max-width: 720px) {
+  .step-row,
+  .step-row:nth-child(even) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+  }
+  .step-row:nth-child(even) .step-copy {
+    order: 0;
+  }
+  .step-copy h3 {
+    font-size: clamp(1.85rem, 7.4vw, 2.3rem);
+  }
+  .step-stage .device {
+    --phone: 42%;
+  }
+}

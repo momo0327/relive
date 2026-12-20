@@ -32,10 +32,13 @@
   <p class="steps hidden" id="bad">This invite link looks incomplete. Ask your friend to send it again.</p>
 </main>
 <script>
-  // Links look like …/join/?t=TOKEN (older ones: …/join/TOKEN).
+  // Links look like …/join/?t=CODE (older ones: …/join/TOKEN).
   var params = new URLSearchParams(location.search);
-  var token = params.get('t') || (location.pathname.match(/join\/([A-Za-z0-9_-]{32})/) || [])[1];
-  if (token && /^[A-Za-z0-9_-]{32}$/.test(token)) {
+  var raw = params.get('t') || (location.pathname.match(/\/(?:join|j)\/([^/?#]+)/) || [])[1] || '';
+  // 32-character links (older) or 8-symbol codes like W3MS-6BTQ.
+  var code = raw.replace(/[\s-]/g, '').toUpperCase();
+  var token = /^[A-Za-z0-9_-]{32}$/.test(raw) ? raw : /^[A-HJ-NP-Z2-9]{8}$/.test(code) ? code : null;
+  if (token) {
     var open = document.getElementById('open');
     open.href = 'relive://join/' + token;
     open.classList.remove('hidden');

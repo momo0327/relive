@@ -1,0 +1,44 @@
+/* Align the inner edges of the card stacks with the sides of the phone. */
+.hero-backdrop {
+  position: absolute;
+  inset: var(--rise) 0 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  z-index: -1;
+  background: #101010;
+  pointer-events: none;
+  view-timeline-name: --reveal;
+}
+.hero-backdrop .event-wall {
+  --gutter: clamp(8px, 1vw, 16px);
+  --center: calc(var(--phone) - 2 * var(--gutter) - 10px);
+  grid-template-columns: repeat(2, 1fr) var(--center) repeat(2, 1fr);
+}
+.hero-backdrop .event-column {
+  --pitch: 52cqh;
+}
+.hero-backdrop .event-column:nth-child(3) {
+  visibility: hidden;
+}
+.hero-backdrop .event-column:nth-child(4) {
+  --offset: -0.61;
+}
+@media (max-width: 950px) {
+  .hero-backdrop .event-wall {
+    grid-template-columns: 1fr var(--center) 1fr;
+  }
+  .hero-backdrop .event-column {
+    --pitch: 56cqh;
+  }
+}
+@media (max-width: 650px) {
+  .hero-backdrop .event-wall {
+    --gutter: 7px;
+  }
+  .hero-backdrop .event-column {
+    --pitch: 43cqh;
+  }
+  .hero-backdrop .event-column .moment span {
+    opacity: 1;
+  }
+}

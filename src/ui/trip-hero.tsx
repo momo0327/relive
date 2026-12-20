@@ -41,6 +41,7 @@ function withAlpha(hex: string, alpha: number) {
 export function TripHeroScroll({
   trip,
   onInvite,
+  onMembers,
   refreshControl,
   contentContainerStyle,
   stickyHeader,
@@ -75,6 +76,8 @@ export function TripHeroScroll({
   onScrollY?: (y: number) => void;
   trip: TripDetail;
   onInvite?: () => void;
+  /** Tapping the member avatars (e.g. opens the members sheet). */
+  onMembers?: () => void;
   refreshControl?: ReactElement<RefreshControlProps>;
   contentContainerStyle?: StyleProp<ViewStyle>;
   /** Pinned under the header once the page scrolls past it (e.g. the gallery filter). */
@@ -148,7 +151,7 @@ export function TripHeroScroll({
               alignItems: 'center',
             }}>
             {trip.members.length ? (
-              <MembersRow members={trip.members} onInvite={onInvite} size={28} />
+              <MembersRow members={trip.members} onInvite={onInvite} onPressMembers={onMembers} size={28} />
             ) : (
               <MembersRowSkeleton count={Math.min(Math.max(trip.memberCount, 2), 6)} size={28} />
             )}

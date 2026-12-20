@@ -1,0 +1,53 @@
+@font-face {
+  font-family: Anton;
+  src: url(/moments/anton.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+.moment {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: clamp(11px, 1.4vw, 25px);
+  height: calc(var(--pitch) - var(--gap));
+  container-type: inline-size;
+  background: #343434;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 5px #0005;
+}
+.moment img,
+.moment:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.moment:after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(180deg, #0006, transparent 58%);
+}
+.moment b {
+  display: block;
+  font:
+    400 14cqw/1.055 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 0.002em;
+  margin: 13cqw auto 0;
+  max-width: 94%;
+  text-wrap: balance;
+}
+.moment span {
+  display: block;
+  margin-top: 4.2cqw;
+  font-size: 4.3cqw;
+  font-weight: 580;
+  letter-spacing: 0.21em;
+}
+.moment b {
+  white-space: pre-line;
+}
