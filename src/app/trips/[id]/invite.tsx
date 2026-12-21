@@ -12,8 +12,9 @@ import { useSession } from '@/lib/session';
 import type { TripDetail } from '@/lib/types';
 import { useLoad } from '@/lib/use-load';
 import { useLayout } from '@/ui/layout';
-import { Button, Txt } from '@/ui/primitives';
-import { ErrorState, LoadingState } from '@/ui/states';
+import { Button, Icon, Row, Txt } from '@/ui/primitives';
+import { Skeleton } from '@/ui/skeleton';
+import { ErrorState } from '@/ui/states';
 import { radius, space, useTheme } from '@/ui/theme';
 import { withTap } from '@/ui/haptics';
 import { TripPoster } from '@/ui/trip-poster';
@@ -38,7 +39,7 @@ export default function Invite() {
     return { trip, link: inviteUrl(token), code: token };
   });
 
-  if (!data) return error ? <ErrorState message={error} onRetry={reload} /> : <LoadingState label="Creating invite link" />;
+  if (!data) return error ? <ErrorState message={error} onRetry={reload} /> : <InviteSkeleton />;
   const { trip, link, code } = data;
   const shownCode = formatInviteCode(code);
   // A server without short codes still hands out 32-character tokens: show just the link then.
@@ -98,9 +99,13 @@ export default function Invite() {
           accessibilityLabel={hasCode ? `Invite code ${shownCode.split('').join(' ')}` : 'Invite link'}
           accessibilityHint="Copies the invite link"
           style={({ pressed }) => [styles.codeCard, { backgroundColor: c.surface, opacity: pressed ? 0.8 : 1 }]}>
-          <Txt variant="footnote" tone={copied ? 'success' : 'secondary'} style={styles.codeLabel}>
-            {copied ? 'LINK COPIED' : hasCode ? 'INVITE CODE' : 'INVITE LINK'}
-          </Txt>
+          {/* The copy icon beside the label says the card can be tapped to copy. */}
+          <Row gap={6}>
+            <Txt variant="footnote" tone={copied ? 'success' : 'secondary'} style={styles.codeLabel}>
+              {copied ? 'LINK COPIED' : hasCode ? 'INVITE CODE' : 'INVITE LINK'}
+            </Txt>
+            <Icon name={copied ? 'checkmark' : 'doc.on.doc'} size={13} color={copied ? c.success : c.textSecondary} weight="semibold" />
+          </Row>
           {hasCode ? (
             <Txt style={[styles.code, { color: c.text }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
               {shownCode}
@@ -115,7 +120,7 @@ export default function Invite() {
           </Txt>
         </Pressable>
 
-        <Button title="Invite Friends" onPress={() => Share.share({ message })} style={{ alignSelf: 'stretch' }} />
+        <Button title="Invite Friends" icon="square.and.arrow.up" onPress={() => Share.share({ message })} style={{ alignSelf: 'stretch' }} />
 
         {mode === 'preview' || trip.isOwner ? (
           <View style={{ alignItems: 'center', gap: space.sm }}>
@@ -133,6 +138,35 @@ export default function Invite() {
             ) : null}
           </View>
         ) : null}
+      </View>
+    </View>
+  );
+}
+
+/** While the link is made: the sheet's own layout (card, faces, title, code card, button) as rippling placeholders. */
+function InviteSkeleton() {
+  const insets = useSafeAreaInsets();
+  const { readableWidth } = useLayout();
+  return (
+    <View
+      style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.lg) + space.sm }]}
+      accessible
+      accessibilityLabel="Creating invite link">
+      <View style={{ width: readableWidth, gap: space.lg, alignItems: 'center' }}>
+        <View style={styles.hero}>
+          <Skeleton width={160} height={200} rounded={22} order={0} />
+          {BUBBLE_SPOTS.map(({ backgroundColor: _bg, ...spot }, i) => (
+            <Skeleton key={i} width={spot.width} height={spot.height} rounded={spot.width / 2} order={i + 1} style={[styles.skeletonBubble, spot]} />
+          ))}
+        </View>
+        <View style={{ alignItems: 'center', gap: space.sm }}>
+          <Skeleton width={210} height={26} rounded={8} order={1} />
+          <Skeleton width={280} height={16} rounded={6} order={2} />
+          <Skeleton width={190} height={16} rounded={6} order={2} />
+        </View>
+        <Skeleton width="100%" height={128} rounded={radius.lg} order={3} />
+        <Skeleton width="100%" height={52} rounded={radius.pill} order={4} />
+        <Skeleton width={120} height={14} rounded={6} order={5} />
       </View>
     </View>
   );
@@ -196,8 +230,9 @@ const styles = StyleSheet.create({
     paddingVertical: space.lg,
   },
   codeLabel: { fontWeight: '600', letterSpacing: 1 },
-  code: { fontSize: 38, lineHeight: 46, fontWeight: '800', letterSpacing: 4, textAlign: 'center' },
+  code: { fontSize: 32, lineHeight: 40, fontWeight: '800', letterSpacing: 3, textAlign: 'center' },
   hero: { width: 300, height: 230, alignItems: 'center', justifyContent: 'center' },
+  skeletonBubble: { position: 'absolute' },
   heroCard: {
     width: 160,
     borderRadius: 22,

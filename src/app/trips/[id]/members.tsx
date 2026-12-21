@@ -7,7 +7,8 @@ import { useLoad } from '@/lib/use-load';
 import { Avatar } from '@/ui/avatar';
 import { useLayout } from '@/ui/layout';
 import { Button, Txt } from '@/ui/primitives';
-import { ErrorState, LoadingState } from '@/ui/states';
+import { Skeleton } from '@/ui/skeleton';
+import { ErrorState } from '@/ui/states';
 import { radius, space, useTheme } from '@/ui/theme';
 
 const AVATAR = 40;
@@ -23,7 +24,7 @@ export default function Members() {
   const { backend } = useSession();
   const { data: trip, error, reload } = useLoad(() => backend.getTrip(id));
 
-  if (!trip) return error ? <ErrorState message={error} onRetry={reload} /> : <LoadingState label="Loading members" />;
+  if (!trip) return error ? <ErrorState message={error} onRetry={reload} /> : <MembersSkeleton />;
 
   const count = trip.members.length;
   // Invites close when the event is revealed, as in Event Options.
@@ -80,6 +81,32 @@ export default function Members() {
         </ScrollView>
 
         {canInvite ? <Button title="Invite friends" icon="person.fill.badge.plus" onPress={invite} /> : null}
+      </View>
+    </View>
+  );
+}
+
+/** While loading: the sheet's own layout (title, member rows, button) as rippling placeholders. */
+function MembersSkeleton() {
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
+  const { readableWidth } = useLayout();
+  return (
+    <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.lg) + space.sm }]} accessible accessibilityLabel="Loading members">
+      <View style={{ width: readableWidth, gap: space.lg }}>
+        <View style={{ alignItems: 'center', gap: space.sm }}>
+          <Skeleton width={140} height={26} rounded={8} order={0} />
+          <Skeleton width={200} height={16} rounded={6} order={1} />
+        </View>
+        <View style={[styles.list, { backgroundColor: c.surface }]}>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={[styles.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border }]}>
+              <Skeleton width={AVATAR} height={AVATAR} rounded={AVATAR / 2} order={i + 1} style={{ backgroundColor: c.background }} />
+              <Skeleton width={[140, 110, 125][i]} height={16} rounded={6} order={i + 1} style={{ backgroundColor: c.background }} />
+            </View>
+          ))}
+        </View>
+        <Skeleton width="100%" height={52} rounded={radius.pill} order={4} />
       </View>
     </View>
   );

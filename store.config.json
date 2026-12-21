@@ -24,12 +24,12 @@
           "reveal"
         ],
         "releaseNotes": "A fresh look and easier invites:\n• New welcome screen and onboarding that show how Relive works\n• Invite links now work for friends who don't have Relive yet: they're sent to the App Store, then straight into your event\n• A new start screen when you don't have any events yet\n• Smoother navigation after joining an event, plus fixes and speed improvements",
-        "marketingUrl": "https://momo0327.github.io/relive/",
+        "marketingUrl": "https://getreliveapp.com",
         "promoText": "Live now, relive later. A shared camera roll for your event that stays sealed until it ends.",
-        "supportUrl": "https://momo0327.github.io/relive/support",
+        "supportUrl": "https://getreliveapp.com/support",
         "title": "Relive: Live now, relive later",
         "subtitle": "Shared event camera roll",
-        "privacyPolicyUrl": "https://momo0327.github.io/relive/privacy",
+        "privacyPolicyUrl": "https://getreliveapp.com/privacy",
         "screenshots": {
           "APP_IPHONE_67": [
             "store/apple/screenshot/en-US/APP_IPHONE_67/01-live-now.jpg",

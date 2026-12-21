@@ -60,7 +60,7 @@ export default function JoinWithLink() {
             <TextInput
               value={text}
               onChangeText={setText}
-              placeholder="Invite link or code"
+              placeholder="W3MS-6BTQ"
               placeholderTextColor={c.textTertiary}
               autoCapitalize="none"
               autoCorrect={false}

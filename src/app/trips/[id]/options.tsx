@@ -13,9 +13,9 @@ import { Avatar } from '@/ui/avatar';
 import { Txt } from '@/ui/primitives';
 import { SettingsCard, SettingsRow } from '@/ui/settings-row';
 import { SheetLayout } from '@/ui/sheet-layout';
-import { SkeletonRows } from '@/ui/skeleton';
+import { Skeleton } from '@/ui/skeleton';
 import { ErrorState } from '@/ui/states';
-import { space } from '@/ui/theme';
+import { space, useTheme } from '@/ui/theme';
 
 export default function TripOptions() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,10 +27,7 @@ export default function TripOptions() {
     return error ? (
       <ErrorState message={error} onRetry={reload} />
     ) : (
-      // Same layout as the loaded page, so the placeholders sit where the rows will be.
-      <SheetLayout>
-        <SkeletonRows count={3} />
-      </SheetLayout>
+      <OptionsSkeleton />
     );
   }
 
@@ -220,6 +217,45 @@ export default function TripOptions() {
   );
 }
 
+/**
+ * While loading: the sheet's own layout as rippling placeholders: the members
+ * caption and rows, the note under them, the event actions, then Leave event.
+ */
+function OptionsSkeleton() {
+  const c = useTheme();
+  const bar = { backgroundColor: c.background };
+  const row = (key: number, order: number, lead: 'avatar' | 'icon', labelWidth: number, divider: boolean) => (
+    <View key={key} style={[styles.skeletonRow, divider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border }]}>
+      {lead === 'avatar' ? (
+        <Skeleton width={36} height={36} rounded={18} order={order} style={bar} />
+      ) : (
+        <Skeleton width={22} height={22} rounded={6} order={order} style={bar} />
+      )}
+      <Skeleton width={labelWidth} height={16} rounded={6} order={order} style={bar} />
+    </View>
+  );
+  return (
+    <SheetLayout
+      bottom={<View style={[styles.skeletonCard, { backgroundColor: c.surface }]}>{row(0, 7, 'icon', 110, false)}</View>}>
+      <View style={{ gap: space.sm }} accessible accessibilityLabel="Loading event options">
+        <Skeleton width={96} height={12} rounded={5} order={0} style={styles.caption} />
+        <View style={[styles.skeletonCard, { backgroundColor: c.surface }]}>
+          {[150, 110, 130].map((w, i) => row(i, i + 1, 'avatar', w, i > 0))}
+        </View>
+        <View style={[styles.caption, { gap: 6 }]}>
+          <Skeleton width="92%" height={11} rounded={5} order={4} />
+          <Skeleton width="60%" height={11} rounded={5} order={4} />
+        </View>
+      </View>
+      <View style={[styles.skeletonCard, { backgroundColor: c.surface }]}>
+        {[140, 120, 110].map((w, i) => row(i, i + 5, 'icon', w, i > 0))}
+      </View>
+    </SheetLayout>
+  );
+}
+
 const styles = StyleSheet.create({
   caption: { paddingHorizontal: space.lg },
+  skeletonCard: { borderRadius: 24, overflow: 'hidden' },
+  skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.lg },
 });

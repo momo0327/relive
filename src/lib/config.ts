@@ -17,11 +17,11 @@ export const config = {
    * the app if installed, otherwise sends people to the App Store.
    */
   inviteWebUrl: (process.env.EXPO_PUBLIC_INVITE_WEB_URL ?? 'https://momo0327.github.io/relive/join/').replace(/\/?$/, '/'),
-  privacyPolicyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? '',
-  termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? '',
+  privacyPolicyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? 'https://getreliveapp.com/privacy',
+  termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://getreliveapp.com/terms',
   supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? '',
   /** Help & safety page (contact, reporting, FAQ). Falls back to the support email. */
-  helpUrl: process.env.EXPO_PUBLIC_HELP_URL ?? '',
+  helpUrl: process.env.EXPO_PUBLIC_HELP_URL ?? 'https://getreliveapp.com/support',
   googleEnabled: process.env.EXPO_PUBLIC_GOOGLE_SIGN_IN !== 'off',
   /** Shows the discreet "Sign in with email" link (for the App Review account). */
   emailSignIn: process.env.EXPO_PUBLIC_EMAIL_SIGN_IN === 'on',
