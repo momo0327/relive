@@ -18,7 +18,7 @@ export function CTA({ id, variant = 'gallery' }: CTAProps) {
         <CardGrid layout={isGallery ? 'gallery' : 'backdrop'} />
         {isGallery ? (
           <h2>
-            Ready to <span>Relive?</span>
+            Ready to <span>relive?</span>
           </h2>
         ) : (
           <>
