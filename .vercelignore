@@ -1,0 +1,7 @@
+# Only the website (web/) is deployed to Vercel.
+/*
+!/web
+/web/node_modules
+/web/dist
+/web/.env*
+/web/.vercel

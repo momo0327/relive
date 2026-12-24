@@ -45,3 +45,6 @@ example
 # Supabase CLI local state (project link, pooler URL)
 supabase/.temp/
 supabase/.branches/
+
+# Vercel (local link to the website project)
+.vercel

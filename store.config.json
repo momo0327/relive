@@ -29,21 +29,7 @@
         "supportUrl": "https://getreliveapp.com/support",
         "title": "Relive: Live now, relive later",
         "subtitle": "Shared event camera roll",
-        "privacyPolicyUrl": "https://getreliveapp.com/privacy",
-        "screenshots": {
-          "APP_IPHONE_67": [
-            "store/apple/screenshot/en-US/APP_IPHONE_67/01-live-now.jpg",
-            "store/apple/screenshot/en-US/APP_IPHONE_67/02-sealed.jpg",
-            "store/apple/screenshot/en-US/APP_IPHONE_67/03-relive-together.jpg"
-          ],
-          "APP_IPHONE_61": [
-            "store/apple/screenshot/en-US/APP_IPHONE_61/01-01-Relive.png",
-            "store/apple/screenshot/en-US/APP_IPHONE_61/04-02-Capture.png",
-            "store/apple/screenshot/en-US/APP_IPHONE_61/02-03-Countdown.png",
-            "store/apple/screenshot/en-US/APP_IPHONE_61/03-04-Gallery.png",
-            "store/apple/screenshot/en-US/APP_IPHONE_61/05-05-Recap.png"
-          ]
-        }
+        "privacyPolicyUrl": "https://getreliveapp.com/privacy"
       }
     },
     "categories": [
