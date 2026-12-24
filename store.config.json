@@ -51,7 +51,7 @@
       "TRAVEL"
     ],
     "advisory": {
-      "ageRatingOverride": "NINE_PLUS",
+      "ageRatingOverride": "NONE",
       "alcoholTobaccoOrDrugUseOrReferences": "NONE",
       "contests": "NONE",
       "gambling": false,

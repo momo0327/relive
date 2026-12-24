@@ -23,7 +23,7 @@ export function CTA({ id, variant = 'gallery' }: CTAProps) {
         ) : (
           <>
             <img src="./icon.webp" alt="Relive" width={84} height={84} loading="lazy" />
-            <h2>Ready to Relive?</h2>
+            <h2>Ready to relive?</h2>
           </>
         )}
         <DownloadButton showQR />
