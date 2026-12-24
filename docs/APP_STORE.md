@@ -17,7 +17,7 @@ Status key: ✅ done in code · 🔧 needs your account, content or decision · 
 | Remove content / members | ✅ | Uploader or organizer can delete a memory; organizer can remove and ban members |
 | Filtering objectionable material (1.2) | ⚠️ | Trips are private and invite-only. Media is unseen until reveal, then reportable and blockable. There's no automated filter. Consider Apple's Sensitive Content Analysis framework (needs a native module and entitlement) or server-side moderation if Review asks. Explain the private-group model in Review Notes |
 | Published contact info (1.2) | 🔧 | Set `EXPO_PUBLIC_SUPPORT_EMAIL`; also put it on the support URL |
-| Privacy policy in app and in App Store Connect (5.1.1(i)) | 🔧 | Set `EXPO_PUBLIC_PRIVACY_URL`. Ready-to-host pages are in `website/` (privacy, terms, support); fill the placeholders and have them reviewed |
+| Privacy policy in app and in App Store Connect (5.1.1(i)) | 🔧 | Set `EXPO_PUBLIC_PRIVACY_URL`. The pages live on the website in `web/` (getreliveapp.com/privacy, /terms, /support) |
 | Permission purpose strings | ✅ | Camera, microphone, photo library (read for picked videos, add for Save) in `app.config.ts`. Each is requested only when needed |
 | Privacy manifest | ✅ | `ios.privacyManifests` in `app.config.ts`; Expo modules ship their own required-reason entries. Verify the generated `PrivacyInfo.xcprivacy` after `npx expo prebuild` |
 | Encryption export compliance | ✅ | `usesNonExemptEncryption: false` (HTTPS only). Confirm for your situation |

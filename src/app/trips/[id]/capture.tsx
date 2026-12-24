@@ -11,7 +11,7 @@ import { useLibraryPicker } from '@/lib/use-library-picker';
 import { CapturePreview, type Shot } from '@/screens/capture-preview';
 import { useA11yPrefs } from '@/ui/a11y';
 import { CameraShell } from '@/ui/camera-shell';
-import { useLayout } from '@/ui/layout';
+import { useDuoSideInsets, useLayout } from '@/ui/layout';
 import { Button, Glass, Icon, IconButton, Txt } from '@/ui/primitives';
 import { radius, space } from '@/ui/theme';
 import { haptic, withTap } from '@/ui/haptics';
@@ -22,6 +22,7 @@ export default function Capture() {
   const { id: tripId } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const side = useDuoSideInsets();
   const { landscape } = useLayout();
   const { reduceMotion } = useA11yPrefs();
   const camera = useRef<CameraView>(null);
@@ -218,7 +219,7 @@ export default function Capture() {
 
   if (!cameraPermission.granted) {
     return (
-      <View style={[styles.permission, { paddingTop: insets.top + space.xl }]}>
+      <View style={[styles.permission, { paddingTop: insets.top + space.xl, paddingLeft: side.left, paddingRight: side.right }]}>
         <View style={{ alignSelf: 'flex-start' }}>
           <IconButton icon="xmark" label="Close" tint="#fff" onPress={() => router.back()} />
         </View>
@@ -362,7 +363,7 @@ export default function Capture() {
           <View
             style={[
               styles.top,
-              { paddingTop: insets.top + space.sm, paddingLeft: insets.left + space.lg, paddingRight: space.lg },
+              { paddingTop: insets.top + space.sm, paddingLeft: insets.left + space.lg, paddingRight: space.lg + side.right },
             ]}
             pointerEvents="box-none">
             <IconButton

@@ -13,10 +13,11 @@ export const config = {
   /** Optional https origin with universal links configured, e.g. https://relive.app */
   inviteBaseUrl: (process.env.EXPO_PUBLIC_INVITE_BASE_URL ?? '').replace(/\/$/, ''),
   /**
-   * Web page invite links point at when there are no universal links: it opens
-   * the app if installed, otherwise sends people to the App Store.
+   * Website invite links point at (getreliveapp.com/W3MS6BTQ) when no
+   * universal-link origin is set: its invite page shows the event and opens
+   * the app, or links to the App Store.
    */
-  inviteWebUrl: (process.env.EXPO_PUBLIC_INVITE_WEB_URL ?? 'https://momo0327.github.io/relive/join/').replace(/\/?$/, '/'),
+  inviteWebUrl: (process.env.EXPO_PUBLIC_INVITE_WEB_URL ?? 'https://getreliveapp.com').replace(/\/+$/, ''),
   privacyPolicyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? 'https://getreliveapp.com/privacy',
   termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://getreliveapp.com/terms',
   supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? '',

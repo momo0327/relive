@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { friendlyError } from '@/lib/errors';
 import { pickUnsplash, searchUnsplash, type UnsplashPhoto } from '@/lib/unsplash';
 import { haptic } from '@/ui/haptics';
-import { useLayout } from '@/ui/layout';
+import { useDuoSideInsets, useLayout } from '@/ui/layout';
 import { IconButton, Txt } from '@/ui/primitives';
 import { Skeleton, SkeletonGrid } from '@/ui/skeleton';
 import { MessageState } from '@/ui/states';
@@ -21,6 +21,7 @@ export default function UnsplashSearch() {
   const router = useRouter();
   const c = useTheme();
   const insets = useSafeAreaInsets();
+  const side = useDuoSideInsets();
   const { width, gutter } = useLayout();
   const { q } = useLocalSearchParams<{ q?: string }>();
   // Starts with the trip's name, so matching photos are there right away.
@@ -46,7 +47,7 @@ export default function UnsplashSearch() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + space.sm }}>
-      <View style={[styles.header, { paddingHorizontal: gutter }]}>
+      <View style={[styles.header, { paddingLeft: gutter + side.left, paddingRight: gutter + side.right }]}>
         <IconButton icon="xmark" label="Close" glass onPress={() => router.back()} />
         <Txt variant="headline" style={{ flex: 1, textAlign: 'center' }}>
           Unsplash

@@ -24,6 +24,7 @@ import { fullKey } from '@/lib/media-keys';
 import { useA11yPrefs } from '@/ui/a11y';
 import { Avatar } from '@/ui/avatar';
 import { haptic } from '@/ui/haptics';
+import { useDuoSideInsets } from '@/ui/layout';
 import { Button, Icon, IconButton, Txt } from '@/ui/primitives';
 import { radius, space } from '@/ui/theme';
 
@@ -55,6 +56,7 @@ export default function RecapScreen() {
 
 function RecapStory({ trip, recap, onClose }: { trip: TripDetail; recap: Recap; onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  const side = useDuoSideInsets();
   const { reduceMotion } = useA11yPrefs();
   const slides = useMemo(() => buildSlides(trip, recap, onClose), [trip, recap, onClose]);
   const [index, setIndex] = useState(0);
@@ -119,7 +121,7 @@ function RecapStory({ trip, recap, onClose }: { trip: TripDetail; recap: Recap; 
         <Pressable style={{ flex: 2 }} onPress={() => go(index + 1)} onLongPress={pause} onPressOut={resume} accessibilityLabel="Next" />
       </View>
 
-      <View style={[styles.top, { paddingTop: insets.top + space.sm }]} pointerEvents="box-none">
+      <View style={[styles.top, { paddingTop: insets.top + space.sm, left: space.lg + side.left, right: space.lg + side.right }]} pointerEvents="box-none">
         <View style={styles.bars} pointerEvents="none">
           {slides.map((s, i) => (
             <ProgressBar key={s.key} state={i < index ? 'done' : i > index ? 'todo' : 'current'} progress={progress} />

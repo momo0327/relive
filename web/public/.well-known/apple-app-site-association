@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["UQ5M9P325F.com.momo0327.relive"],
+        "components": [
+          { "/": "/????????", "caseSensitive": false, "comment": "Invite links: getreliveapp.com/W3MS6BTQ" },
+          { "/": "/????-????", "caseSensitive": false, "comment": "Invite links with the dash" },
+          { "/": "/join/*", "comment": "Older invite links" },
+          { "/": "/j/*" }
+        ]
+      }
+    ]
+  }
+}

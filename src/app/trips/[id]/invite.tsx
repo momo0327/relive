@@ -24,7 +24,7 @@ export default function Invite() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useTheme();
   const insets = useSafeAreaInsets();
-  const { readableWidth } = useLayout();
+  const { readableWidth, duoShort } = useLayout();
   const { backend, mode } = useSession();
   const [copied, setCopied] = useState(false);
   const [renewing, setRenewing] = useState(false);
@@ -44,11 +44,12 @@ export default function Invite() {
   const shownCode = formatInviteCode(code);
   // A server without short codes still hands out 32-character tokens: show just the link then.
   const hasCode = isShortCode(code);
-  const message = `Join “${trip.name}” on Relive. Everything we capture stays hidden until the event ends. ${link}${hasCode ? ` (code ${shownCode})` : ''}`;
+  const message = `Join “${trip.name}” on Relive. Everything we capture stays hidden until the event ends. ${link}${hasCode ? `\n\nOr enter the code ${shownCode} in the app.` : ''}`;
   const displayLink = link.replace(/^[a-z]+:\/\//, '');
 
   async function copy() {
-    await Clipboard.setStringAsync(link);
+    // Just the code: that's what people paste into Join an event.
+    await Clipboard.setStringAsync(hasCode ? shownCode : link);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -81,7 +82,12 @@ export default function Invite() {
   return (
     <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.lg) + space.sm }]}>
       <View style={{ width: readableWidth, gap: space.lg, alignItems: 'center' }}>
-        <InviteHero trip={trip} />
+        {/* Closed iPhone Duo is short: a smaller card keeps the whole sheet on screen. */}
+        <View style={duoShort ? styles.heroShort : undefined}>
+          <View style={duoShort ? { transform: [{ scale: 0.72 }] } : undefined}>
+            <InviteHero trip={trip} />
+          </View>
+        </View>
 
         <View style={{ alignItems: 'center', gap: space.xs }}>
           <Txt variant="title2" style={{ fontWeight: '700', textAlign: 'center' }} accessibilityRole="header">
@@ -92,17 +98,17 @@ export default function Invite() {
           </Txt>
         </View>
 
-        {/* The code, big enough to read out; tapping copies the full link. */}
+        {/* The code, big enough to read out; tapping copies it. */}
         <Pressable
           onPress={withTap(copy)}
           accessibilityRole="button"
           accessibilityLabel={hasCode ? `Invite code ${shownCode.split('').join(' ')}` : 'Invite link'}
-          accessibilityHint="Copies the invite link"
+          accessibilityHint={hasCode ? 'Copies the invite code' : 'Copies the invite link'}
           style={({ pressed }) => [styles.codeCard, { backgroundColor: c.surface, opacity: pressed ? 0.8 : 1 }]}>
           {/* The copy icon beside the label says the card can be tapped to copy. */}
           <Row gap={6}>
             <Txt variant="footnote" tone={copied ? 'success' : 'secondary'} style={styles.codeLabel}>
-              {copied ? 'LINK COPIED' : hasCode ? 'INVITE CODE' : 'INVITE LINK'}
+              {copied ? (hasCode ? 'CODE COPIED' : 'LINK COPIED') : hasCode ? 'INVITE CODE' : 'INVITE LINK'}
             </Txt>
             <Icon name={copied ? 'checkmark' : 'doc.on.doc'} size={13} color={copied ? c.success : c.textSecondary} weight="semibold" />
           </Row>
@@ -232,6 +238,7 @@ const styles = StyleSheet.create({
   codeLabel: { fontWeight: '600', letterSpacing: 1 },
   code: { fontSize: 32, lineHeight: 40, fontWeight: '800', letterSpacing: 3, textAlign: 'center' },
   hero: { width: 300, height: 230, alignItems: 'center', justifyContent: 'center' },
+  heroShort: { height: 230 * 0.72, justifyContent: 'center' },
   skeletonBubble: { position: 'absolute' },
   heroCard: {
     width: 160,

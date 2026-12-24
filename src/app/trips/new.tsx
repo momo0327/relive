@@ -40,7 +40,7 @@ import {
   TripDatesForm,
   tripDateInfo,
 } from "@/ui/trip-dates";
-import { useLayout } from "@/ui/layout";
+import { useDuoSideInsets, useLayout } from "@/ui/layout";
 import { Button, Icon, Txt } from "@/ui/primitives";
 import { radius, space, useTheme } from "@/ui/theme";
 
@@ -52,6 +52,7 @@ export default function NewTrip() {
   const router = useRouter();
   const c = useTheme();
   const insets = useSafeAreaInsets();
+  const side = useDuoSideInsets();
   const { width, readableWidth } = useLayout();
   const { backend, mode } = useSession();
   const pager = useRef<ScrollViewInstance>(null);
@@ -145,8 +146,8 @@ export default function NewTrip() {
       style={{ flex: 1, backgroundColor: c.background }}
     >
       {/* Header: close / back, step title, page indicator */}
-      <View style={{ paddingTop: insets.top + space.sm, alignItems: "center" }}>
-        <View style={[styles.header, { width: readableWidth }]}>
+      <View style={{ paddingTop: insets.top + space.sm, alignItems: "center", paddingLeft: side.left, paddingRight: side.right }}>
+        <View style={[styles.header, { width: readableWidth - side.left - side.right }]}>
           {step > 0 ? (
             <Pressable
               onPress={back}
@@ -352,6 +353,7 @@ function CoverPreview({
   onContinue: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const side = useDuoSideInsets();
   return (
     <Animated.View
       entering={FadeIn.duration(250)}
@@ -400,7 +402,7 @@ function CoverPreview({
         ))}
       </View>
 
-      <View style={[styles.previewTop, { top: insets.top + space.sm }]}>
+      <View style={[styles.previewTop, { top: insets.top + space.sm, left: space.lg + side.left, right: space.lg + side.right }]}>
         <Pressable
           onPress={withTap(onBack)}
           accessibilityRole="button"

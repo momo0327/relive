@@ -68,14 +68,11 @@ For EAS builds, put the same values in EAS environment variables (`npx eas-cli@l
 
 ## 5. Invite links (universal links, recommended)
 
-Without a domain, invites use `relive://join/<token>`. That opens the app, but some messaging apps don't make custom schemes tappable. For production:
+Invites look like `https://getreliveapp.com/W3MS6BTQ`. With the app installed they open it on the join screen (`src/app/+native-intent.tsx`); otherwise the website's invite page (`web/join/index.html`) shows the event name and links to the App Store.
 
-1. Set `EXPO_PUBLIC_INVITE_BASE_URL=https://<your-domain>`. `app.config.ts` then adds `applinks:<your-domain>`.
-2. Host `https://<your-domain>/.well-known/apple-app-site-association`:
-   ```json
-   { "applinks": { "details": [{ "appIDs": ["<TEAMID>.<bundle id>"], "components": [{ "/": "/join/*" }] }] } }
-   ```
-3. Serve a simple web page at `/join/*` that tells people without the app to install it.
+1. Set `EXPO_PUBLIC_INVITE_BASE_URL=https://getreliveapp.com`. `app.config.ts` then adds `applinks:getreliveapp.com` (a new native build is needed for that).
+2. The website serves `/.well-known/apple-app-site-association` from `web/public/`, for the app ID `<TEAMID>.<bundle id>`.
+3. The invite page reads the event name through `invite_web_preview`, using the Vercel variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 ## 6. EAS builds
 

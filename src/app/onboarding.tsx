@@ -134,11 +134,14 @@ export default function Onboarding() {
 
 /** Page 1: three event cards fanned out, the outer ones cut by the screen edges. */
 function CardsStage({ width }: { width: number }) {
-  const cardWidth = width * 0.52;
+  const { duo, height } = useLayout();
+  // iPhone Duo is wide for its height: size the fan by the shorter side so it fits.
+  const base = duo ? Math.min(width, height * 0.55) : width;
+  const cardWidth = base * 0.52;
   const spots = [
-    { x: -width * 0.36, y: 26, rotate: '-9deg' },
+    { x: -base * 0.36, y: 26, rotate: '-9deg' },
     { x: 0, y: 0, rotate: '0deg' },
-    { x: width * 0.36, y: 34, rotate: '8deg' },
+    { x: base * 0.36, y: 34, rotate: '8deg' },
   ];
   // Middle card drawn last, on top.
   const order = [0, 2, 1];

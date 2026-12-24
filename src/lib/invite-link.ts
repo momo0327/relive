@@ -5,14 +5,14 @@ import { config } from './config';
 
 /**
  * Invite links are always web links, so they work for people without the app:
- * with universal links configured (EXPO_PUBLIC_INVITE_BASE_URL) they open the
- * app directly; otherwise they go to the invite page on the website, which
- * opens the app if it's installed and links to the App Store if not.
+ * getreliveapp.com/W3MS6BTQ opens the app when it's installed (universal
+ * links), otherwise the website's invite page, which shows the event and links
+ * to the App Store. Older 32-character tokens use /join/TOKEN.
  */
 export function inviteUrl(token: string): string {
-  if (config.inviteBaseUrl) return `${config.inviteBaseUrl}/join/${token}`;
-  if (config.inviteWebUrl) return `${config.inviteWebUrl}?t=${token}`;
-  return Linking.createURL(`join/${token}`);
+  const site = config.inviteBaseUrl || config.inviteWebUrl;
+  if (!site) return Linking.createURL(`join/${token}`);
+  return isShortCode(token) ? `${site}/${token}` : `${site}/join/${token}`;
 }
 
 /** Invites made before short codes: 32 URL-safe characters. */
@@ -28,7 +28,11 @@ const SHORT_CODE = /^[A-HJ-NP-Z2-9]{8}$/;
 export function parseInviteToken(input: string): string | null {
   const text = input.trim();
   if (!text) return null;
-  const fromLink = text.match(/[?&]t=([^&#\s]+)/)?.[1] ?? text.match(/\/(?:join|j)\/([^/?#\s]+)/)?.[1];
+  const fromLink =
+    text.match(/[?&]t=([^&#\s]+)/)?.[1] ??
+    text.match(/\/(?:join|j)\/([^/?#\s]+)/)?.[1] ??
+    // getreliveapp.com/W3MS6BTQ (with or without https://)
+    text.match(/^(?:https?:\/\/)?[a-z0-9.-]+\.[a-z]{2,}\/([A-Za-z0-9-]{8,9})\/?(?:[?#]\S*)?$/i)?.[1];
   let candidate = fromLink ?? text;
   try {
     candidate = decodeURIComponent(candidate);

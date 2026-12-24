@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Safari shows Apple's Relive banner: "Open" if installed, "Get" if not. -->
+<meta name="apple-itunes-app" content="app-id=6828173485">
+<meta name="robots" content="noindex">
+<!-- Public values, filled in at build time (the publishable key ships in the app too). -->
+<meta name="relive-api" content="%VITE_SUPABASE_URL%">
+<meta name="relive-key" content="%VITE_SUPABASE_PUBLISHABLE_KEY%">
+<title>You're invited · Relive</title><link rel="icon" href="/icon.webp"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/legal.css">
+<style>
+  .invite { max-width: 480px; margin: 0 auto; padding: clamp(32px, 7vw, 88px) 20px clamp(64px, 9vw, 120px); text-align: center; }
+  .invite .icon { width: 72px; height: 72px; border-radius: 18px; display: block; margin: 0 auto 22px; }
+  .eyebrow { color: var(--grey); font-size: 1.25rem; font-weight: 480; margin: 0 0 18px; }
+  .ticket { background: #f4f4f4; border-radius: 32px; margin: 0 0 28px; overflow: hidden; }
+  .ticket .top { padding: 34px 26px 28px; }
+  .ticket h1 { font-size: clamp(2rem, 7vw, 2.6rem); font-weight: 620; letter-spacing: -0.05em; line-height: 1.08; margin: 0 0 10px; overflow-wrap: anywhere; }
+  .ticket .sub { color: var(--grey); font-size: 1.08rem; margin: 0; }
+  .ticket .bottom { border-top: 2px dashed #d9d9d9; display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; }
+  .ticket .label { color: var(--grey); font-size: 1.05rem; }
+  .ticket .code { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+  .loading h1, .loading .sub { color: transparent; background: #e6e6e6; border-radius: 10px; width: 70%; margin-inline: auto; }
+  .loading .sub { width: 50%; }
+  .invite .pill { display: flex; justify-content: center; height: 58px; font-size: 1.1rem; text-decoration: none; }
+  .note { color: var(--grey); font-size: 1rem; line-height: 1.55; margin: 22px auto 0; max-width: 380px; }
+  .note a { color: #121212; text-decoration: underline; text-underline-offset: 3px; }
+  .hidden { display: none !important; }
+</style></head><body><header class="wrap"><a class="brand" href="/" aria-label="Relive home">relive</a><nav aria-label="Main"><a class="pill" href="https://apps.apple.com/app/id6828173485">Download</a></nav></header><main class="invite">
+<img class="icon" src="/icon.webp" alt="" width="72" height="72">
+<p class="eyebrow">You're invited</p>
+<div class="ticket loading" id="ticket">
+  <div class="top"><h1 id="name">Loading the event</h1><p class="sub" id="sub">Checking the invite</p></div>
+  <div class="bottom" id="codeRow"><span class="label">Invite code</span><span class="code" id="code"></span></div>
+</div>
+<a class="pill" id="open" href="https://apps.apple.com/app/id6828173485">Open in the app</a>
+<p class="note" id="note">New to Relive? Get it on the <a href="https://apps.apple.com/app/id6828173485">App Store</a>, then come back and tap Open in the app.</p>
+</main><footer class="wrap"><a class="brand" href="/" aria-label="Relive home">relive</a><span>© 2026 Zenia Digital AB</span><a href="/privacy">Privacy policy</a><a href="/terms">Terms</a><a href="/support">Support</a></footer>
+<script>
+  (function () {
+    // getreliveapp.com/W3MS6BTQ, /join/W3MS6BTQ or /join/?t=W3MS6BTQ (older links: 32-character tokens).
+    var raw = new URLSearchParams(location.search).get('t') ||
+      (location.pathname.match(/^\/(?:join\/|j\/)?([^/?#]+)\/?$/) || [])[1] || '';
+    if (raw === 'join' || raw === 'j') raw = '';
+    try { raw = decodeURIComponent(raw); } catch (e) { raw = ''; }
+    var code = raw.replace(/[\s-]/g, '').toUpperCase();
+    var isCode = /^[A-HJ-NP-Z2-9]{8}$/.test(code);
+    var token = isCode ? code : /^[A-Za-z0-9_-]{32}$/.test(raw) ? raw : null;
+
+    var $ = function (id) { return document.getElementById(id); };
+    function show(name, sub) {
+      $('ticket').classList.remove('loading');
+      $('name').textContent = name;
+      $('sub').textContent = sub;
+      document.title = name + ' · Relive';
+    }
+
+    if (!token) {
+      $('codeRow').classList.add('hidden');
+      show('This invite link is incomplete', 'Ask your friend to send it again.');
+      return;
+    }
+    // Opens Relive on the join screen; Apple's banner gets the same hand-off.
+    var deepLink = 'relive://join/' + token;
+    $('open').href = deepLink;
+    document.querySelector('meta[name="apple-itunes-app"]').setAttribute('content', 'app-id=6828173485, app-argument=' + deepLink);
+    if (isCode) $('code').textContent = code.slice(0, 4) + '-' + code.slice(4);
+    else $('codeRow').classList.add('hidden');
+
+    var api = document.querySelector('meta[name="relive-api"]').content;
+    var key = document.querySelector('meta[name="relive-key"]').content;
+    var fallback = function () { show('An event on Relive', 'Everyone adds photos and videos. Nobody sees them until it ends.'); };
+    if (!isCode || !/^https:\/\//.test(api) || key.charAt(0) === '%') return fallback();
+
+    fetch(api + '/rest/v1/rpc/invite_web_preview', {
+      method: 'POST',
+      headers: { apikey: key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_code: code }),
+    })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (event) {
+        if (!event) {
+          $('open').classList.add('hidden');
+          $('note').classList.add('hidden');
+          $('codeRow').classList.add('hidden');
+          return show('This invite has expired', 'The event may have ended, or the code was replaced. Ask your friend for a new one.');
+        }
+        var when = new Date(event.unlocks_at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+        var started = new Date(event.starts_at) <= new Date();
+        show(event.name, (started ? 'Happening now · ' : '') + 'Photos unlock ' + when);
+      })
+      .catch(fallback);
+  })();
+</script></body></html>

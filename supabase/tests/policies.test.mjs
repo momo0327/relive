@@ -150,6 +150,26 @@ await test('short invite codes resolve however they are typed; old 32-character 
   await rejects(as('dave', `select public.invite_code_canonical('abc')`), /permission denied/);
 });
 
+await test('the website shows an invite\'s event name to anyone, and nothing else', async () => {
+  const code = (await as('alice', `select public.create_invite($1) as t`, [tripId])).rows[0].t;
+  const web = (sql, params, ip = '203.0.113.7') =>
+    db.transaction(async (tx) => {
+      await tx.exec(`set local role anon`);
+      await tx.query(`select set_config('request.headers', $1, true)`, [JSON.stringify({ 'cf-connecting-ip': ip })]);
+      return tx.query(sql, params);
+    });
+  const p = (await web(`select public.invite_web_preview($1) as p`, [`${code.slice(0, 4)}-${code.slice(4).toLowerCase()}`])).rows[0].p;
+  assert.deepEqual(Object.keys(p).sort(), ['name', 'starts_at', 'unlocks_at']);
+  assert.equal(p.name, 'Lisbon');
+  // Old 32-character tokens and unknown codes reveal nothing.
+  assert.equal((await web(`select public.invite_web_preview($1) as p`, ['L'.repeat(16) + 'egacy_token-0123'])).rows[0].p, null);
+  await rejects(web(`select * from public.invite_web_attempts`, []), /permission denied/);
+  // 20 misses per visitor per hour, then even a real code is refused; other visitors are unaffected.
+  for (let i = 0; i < 19; i += 1) await web(`select public.invite_web_preview($1)`, ['ZZZZZZZ' + 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[i]]);
+  await rejects(web(`select public.invite_web_preview($1)`, [code]), /rate_limited/);
+  assert.equal((await web(`select public.invite_web_preview($1) as p`, [code], '198.51.100.2')).rows[0].p?.name, 'Lisbon');
+});
+
 await test('invite guessing is rate limited', async () => {
   for (let i = 0; i < 10; i += 1) {
     const r = await as('mallory', `select public.accept_invite($1) as id`, ['A'.repeat(31) + i]);

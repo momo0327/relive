@@ -123,16 +123,26 @@ export default function Welcome() {
 function CardWall() {
   const c = useTheme();
   const { width, height } = useWindowDimensions();
+  const { duo } = useLayout();
   const gap = 10;
   const wallWidth = width * 1.18;
-  const cardWidth = (wallWidth - gap * 2) / 3;
+  // Phones: three columns. iPhone Duo: as many columns as keep cards phone-sized.
+  const columnCount = duo ? Math.max(3, Math.round(wallWidth / 175)) : 3;
+  const cardWidth = (wallWidth - gap * (columnCount - 1)) / columnCount;
   // A mix of events and places, like the empty home screen.
-  const columns: EventId[][] = [
+  const base: EventId[][] = [
     ['wedding', 'kyoto', 'halloween-party', 'paris'],
     ['reunion', 'festival', 'ski-weekend', 'camping'],
     ['birthday', 'night-out', 'greece', 'banff'],
   ];
-  const offsets = [-40, -110, -20];
+  const baseOffsets = [-40, -110, -20];
+  // Extra Duo columns reuse the same cards, shifted so neighbours differ.
+  const columns = Array.from({ length: columnCount }, (_, i) => {
+    const col = base[i % 3];
+    const shift = Math.floor(i / 3) % col.length;
+    return [...col.slice(shift), ...col.slice(0, shift)];
+  });
+  const offsets = columns.map((_, i) => baseOffsets[i % 3] - (i >= 3 ? 30 : 0));
   return (
     <View style={[StyleSheet.absoluteFill, { height: height * 0.66, overflow: 'hidden' }]} pointerEvents="none">
       <View style={{ flexDirection: 'row', gap, width: wallWidth, marginLeft: -(wallWidth - width) / 2 }}>

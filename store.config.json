@@ -1,14 +1,14 @@
 {
   "configVersion": 0,
   "apple": {
-    "version": "1.0.2.",
+    "version": "1.0.3",
     "copyright": "2026 Zenia Digital",
     "release": {
       "automaticRelease": true
     },
     "info": {
       "en-US": {
-        "description": "Relive is a private, shared camera roll for your events.\n\nEveryone you invite adds photos and short videos during the event, but nobody can see them, not even the person who took them, until the event ends. Then every memory unlocks at once in a shared gallery, and you relive the memories together.\n\nLIVE NOW\n• Create an event, pick a cover and set the dates\n• Invite friends with a link\n• Capture photos and videos with the built-in camera, or add from your library\n• Everything stays sealed, so you stay in the moment instead of on your phone\n\nRELIVE LATER\n• All memories unlock at the same time when the event ends\n• Browse the shared gallery, filter photos and videos, and keep your favourites\n• Watch the event recap\n• Save memories to your photo library\n\nPRIVATE BY DESIGN\nEvents are invitation-only. Photos and videos are stored privately and only event members can see them after the reveal. You can report or block people and delete your account at any time.",
+        "description": "Relive is a private, shared camera roll for your events.\n\nEveryone you invite adds photos and short videos during the event, but nobody can see them, not even the person who took them, until the event ends. Then every memory unlocks at once in a shared gallery, and you relive the memories together.\n\nLIVE NOW\n• Create an event, pick a cover and set the dates\n• Invite friends with a link or a short invite code\n• Capture photos and videos with the built-in camera, or add from your library\n• Everything stays sealed, so you stay in the moment instead of on your phone\n\nRELIVE LATER\n• All memories unlock at the same time when the event ends\n• Browse the shared gallery, filter photos and videos, and keep your favourites\n• Watch the event recap\n• Save memories to your photo library\n\nPRIVATE BY DESIGN\nEvents are invitation-only. Photos and videos are stored privately and only event members can see them after the reveal. You can report or block people and delete your account at any time.",
         "keywords": [
           "event",
           "party",
@@ -23,7 +23,7 @@
           "group",
           "reveal"
         ],
-        "releaseNotes": "A fresh look and easier invites:\n• New welcome screen and onboarding that show how Relive works\n• Invite links now work for friends who don't have Relive yet: they're sent to the App Store, then straight into your event\n• A new start screen when you don't have any events yet\n• Smoother navigation after joining an event, plus fixes and speed improvements",
+        "releaseNotes": "Easier invites and a bigger canvas:\n• Short invite codes: share a code like VQQT-WGC4, or a getreliveapp.com link that opens the event straight in Relive\n• Tap the member avatars to see everyone in an event\n• Optimised for iPhone Duo, closed and open\n• Faster loading screens, plus fixes and polish",
         "marketingUrl": "https://getreliveapp.com",
         "promoText": "Live now, relive later. A shared camera roll for your event that stays sealed until it ends.",
         "supportUrl": "https://getreliveapp.com/support",
