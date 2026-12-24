@@ -44,7 +44,9 @@ export default function Invite() {
   const shownCode = formatInviteCode(code);
   // A server without short codes still hands out 32-character tokens: show just the link then.
   const hasCode = isShortCode(code);
-  const message = `Join “${trip.name}” on Relive. Everything we capture stays hidden until the event ends. ${link}${hasCode ? `\n\nOr enter the code ${shownCode} in the app.` : ''}`;
+  // The link goes as its own item so Messages and WhatsApp show its preview card
+  // (event name and code) under the text.
+  const message = `Join “${trip.name}” on Relive. Everything we capture stays hidden until the event ends.${hasCode ? ` Invite code: ${shownCode}` : ''}`;
   const displayLink = link.replace(/^[a-z]+:\/\//, '');
 
   async function copy() {
@@ -126,7 +128,7 @@ export default function Invite() {
           </Txt>
         </Pressable>
 
-        <Button title="Invite Friends" icon="square.and.arrow.up" onPress={() => Share.share({ message })} style={{ alignSelf: 'stretch' }} />
+        <Button title="Invite Friends" icon="square.and.arrow.up" onPress={() => Share.share({ message, url: link })} style={{ alignSelf: 'stretch' }} />
 
         {mode === 'preview' || trip.isOwner ? (
           <View style={{ alignItems: 'center', gap: space.sm }}>

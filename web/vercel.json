@@ -33,20 +33,28 @@
   "rewrites": [
     {
       "source": "/join/:code",
-      "destination": "/join"
+      "destination": "/api/invite?code=:code"
     },
     {
       "source": "/j/:code",
-      "destination": "/join"
+      "destination": "/api/invite?code=:code"
     },
     {
       "source": "/:code([A-HJ-NP-Za-hj-np-z2-9]{4}-?[A-HJ-NP-Za-hj-np-z2-9]{4})",
-      "destination": "/join"
+      "destination": "/api/invite?code=:code"
     }
   ],
   "git": {
     "deploymentEnabled": {
       "gh-pages": false
+    }
+  },
+  "functions": {
+    "api/og.ts": {
+      "includeFiles": "public/fonts/**"
+    },
+    "api/invite.ts": {
+      "includeFiles": "join/index.html"
     }
   }
 }
